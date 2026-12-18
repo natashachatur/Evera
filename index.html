@@ -1323,6 +1323,12 @@
   .pb-item .pb-tags{margin-top:4px; display:flex; gap:5px; flex-wrap:wrap;}
   .pb-item .pb-tags span{font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--charcoal-faint); background:var(--ivory-deep); padding:2px 7px; border-radius:6px;}
   .pb-chevron{width:14px; height:14px; color:var(--charcoal-faint); flex-shrink:0;}
+  /* v1.95.0 — a Master Timeline row auto-inferred from an event's own Date/Time fields rather
+     than a manually-added moment: not clickable (nothing to drill into), visually quieter, with
+     a small "Auto" badge so it's never mistaken for something you've customized. */
+  .pb-item-auto{grid-template-columns:90px 1fr; cursor:default; opacity:0.74;}
+  .pb-item-auto:hover{background:none;}
+  .pb-auto-badge{font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--charcoal-faint); background:var(--ivory-deep); border:1px solid var(--line-soft); border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:middle;}
   .pb-numbered{counter-reset:pbrow;}
   .pb-numbered .pb-item{grid-template-columns:26px 90px 1fr auto;}
   .pb-numbered .pb-item::before{counter-increment:pbrow; content:counter(pbrow); font-size:11px; font-weight:700; color:var(--champagne-dark); background:var(--champagne-light); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
@@ -2522,6 +2528,18 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.95.0', date:'2026-12-18',
+    title:'The Master Timeline, and vendor statuses that stay in sync on their own — Operations View, part 4 of 4 (final piece)',
+    items:[
+      'The fourth and last of the Planner Operations View pieces scoped with Natasha before v1.92.0 (Events Cards/Table view shipped in v1.92.0, vendor ownership in v1.93.0, Decision-linking in v1.94.0). Natasha asked for this one deliberately bigger, so it bundles two separate pieces from the same cluster together.',
+      'Master Timeline: rather than build a second, separate timeline feature, we looked closer and found the existing cross-event Playbook Timeline (day-grouped, chronologically sorted, with its Couple/Coordinator/Vendor/Wedding Party filter and PDF exports) already covers most of what "Master Timeline" was meant to be. Natasha\'s confirmed direction: pull in more than manual moments. So the Playbook Timeline, the Wedding Party specialty timeline, and all three PDF exports now automatically include a moment for every event\'s own Access Time, Start Time, and End Time — so a brand-new account\'s timeline is never sparse just because nobody\'s manually typed in a run-of-show moment yet. These auto-added moments are computed live (never saved as new data), are skipped automatically whenever a real, manually-added moment already exists at that exact time for that event (confirmed against the sample wedding: 24 of its 26 real moments already lined up with that event\'s own times, so only 2 auto-added moments show up at all — the Church Ceremony\'s end time and the Reception\'s vendor access time, neither of which had a real moment typed in), and are shown with a small muted "Auto" badge and no chevron, since they\'re not clickable — there\'s no real record behind them to open. The per-event "Linked Playbook Moments" tab (where you add your own real moments) is deliberately left exactly as it was — mixing auto-added entries into an editable-looking list there risked making it look like you could edit something that doesn\'t really exist as its own record.',
+      'Vendor Status Quick View now stays in sync with My Vendor Team on its own: once a category has a real booking there, that category\'s name and status on the Quick View card (Vendors page, and everywhere it feeds — Home\'s venue-booked check, the "behind schedule" nudge, Decision Centre\'s recommendation reasons, global search) are derived live from the real booking instead of being separately hand-typed, so the two can\'t quietly drift out of sync. Natasha\'s confirmed rule: booked beats shortlisted beats searching — if any real booking for a category is booked, it reads as booked; else if any is shortlisted, it reads as shortlisted; otherwise searching. A category with two or more active bookings at the same status shows a count instead of a single name (matching how "2 finalists" was already written by hand for Photography in the sample data before this existed). These rows now show "Manage →" instead of an editable field, with a short note explaining why. A category with zero real bookings is completely untouched — same manual name field, same status dropdown, same Remove link as before. If every real booking for a category is later removed or declined, that category automatically reverts back to manual mode rather than getting stuck.',
+      'No Firestore rules change and no Cloud Functions redeploy needed for either piece — both are pure client-side rendering/derivation changes, same as the last several Operations View releases.',
+      'Tested: a syntax check, duplicate-function-name check, and duplicate-CHANGELOG-version check, plus two new Playwright suites (33 checks for the Master Timeline piece, 24 for the vendor auto-derive piece) covering dedup against the real sample data, a brand-new event with zero manual moments, the vendor-category filter and Wedding Party timeline picking up auto-added entries, PDF export inclusion, the per-event tab staying untouched, the derivation rule against the sample vendor bookings, a stale manual field never being silently overwritten, and a category flipping from manual to derived (and back) as bookings are added, declined, or removed — plus the full existing regression suite re-run clean.',
+      'This closes out the Operations View cluster from the 2026-11-26 scoping conversation: all four pieces are now shipped.'
+    ]
+  },
   {
     version:'1.94.0', date:'2026-12-18',
     title:'A Decision can now link to a specific event, vendor, or guest — Operations View, part 3 of 4',
@@ -7386,7 +7404,7 @@ function parseMoneyAmount(str){
 function vendorsBookedCount(){
   const d = dashboardData;
   const list = d.vendors||[];
-  return {booked: list.filter(v=>v.status==='booked').length, total: list.length};
+  return {booked: list.filter(v=>effectiveVendorStatus(v)==='booked').length, total: list.length};
 }
 // v1.38.0: typical booking lead time, in days before the wedding, for the categories that are
 // usually locked in earliest — used to flag a category as "behind schedule" on Home. Shared with
@@ -7398,12 +7416,46 @@ const CORE_VENDOR_LEAD_DAYS = {Venue:270, Catering:240, Photography:210, Videogr
    which means you're actively deciding regardless of how much runway is left. Everything else is
    "Later." Uses only the existing status field + the wedding date — no new data. */
 function vendorDecisionBucket(v){
-  if(v.status==='booked') return 'booked';
+  const status = effectiveVendorStatus(v);
+  if(status==='booked') return 'booked';
   const days = daysToWedding();
   const leadDays = CORE_VENDOR_LEAD_DAYS[v.category];
   const behindSchedule = leadDays!==undefined && days!==null && days<=leadDays;
-  if(behindSchedule || v.status==='shortlisted') return 'soon';
+  if(behindSchedule || status==='shortlisted') return 'soon';
   return 'later';
+}
+// v1.95.0 — Operations View cluster, part 4 of 4 (second piece): once a vendor category has at
+// least one real, non-declined booking in My Vendor Team (vendorBookings), that category's Quick
+// View row is no longer hand-typed — its displayed name and status are derived live from the real
+// booking(s) instead, so the two can never drift out of sync with each other. A category with zero
+// active bookings keeps today's exact manual quick-add behavior (type a name, pick a status)
+// unchanged. Natasha's confirmed derivation rule: booked beats shortlisted beats searching — if ANY
+// real booking for the category is booked, the category reads as booked; else if any is
+// shortlisted, it reads as shortlisted; otherwise it reads as searching. The underlying manual
+// v.name/v.status fields are never overwritten — they're just not what's shown or bucketed once a
+// real booking exists, so nothing is lost if every booking for a category later gets removed.
+function activeVendorBookingsForCategory(category){
+  return (dashboardData.vendorBookings||[]).filter(vb=>vb.category===category && vb.status!=='declined');
+}
+function derivedVendorQuickViewFields(category){
+  const bookings = activeVendorBookingsForCategory(category);
+  if(!bookings.length) return null;
+  const booked = bookings.filter(b=>b.status==='booked');
+  const shortlisted = bookings.filter(b=>b.status==='shortlisted');
+  if(booked.length) return {status:'booked', name: booked.length===1 ? (booked[0].vendorName||'—') : `${booked.length} booked`};
+  if(shortlisted.length) return {status:'shortlisted', name: shortlisted.length===1 ? (shortlisted[0].vendorName||'—') : `${shortlisted.length} finalists`};
+  return {status:'searching', name: bookings.length===1 ? (bookings[0].vendorName||'—') : `${bookings.length} in progress`};
+}
+function effectiveVendorStatus(v){
+  const derived = derivedVendorQuickViewFields(v.category);
+  return derived ? derived.status : v.status;
+}
+function effectiveVendorName(v){
+  const derived = derivedVendorQuickViewFields(v.category);
+  return derived ? derived.name : v.name;
+}
+function vendorQuickViewIsDerived(v){
+  return !!derivedVendorQuickViewFields(v.category);
 }
 // weddingWeekendCardLabel() removed in v1.38.0 — the photo-strip card on Home now always
 // reads "Your Wedding Events" (a static label) instead of a day/weekend/week-shape-dependent
@@ -7418,7 +7470,7 @@ function vendorDecisionBucket(v){
 function homeAttentionSignals(ctx){
   const {d, topAction, nextUp, overdueTasks, dueSoonTotal, isOverBudget, totalSpent, days, paymentLeadDays} = ctx;
   const missingAddressCount = (d.guestHouseholds||[]).filter(h=>!(h.address && h.address.street && h.address.street.trim())).length;
-  const behindScheduleVendors = (d.vendors||[]).filter(v=>CORE_VENDOR_LEAD_DAYS[v.category] && v.status!=='booked' && days!==null && days<=CORE_VENDOR_LEAD_DAYS[v.category]);
+  const behindScheduleVendors = (d.vendors||[]).filter(v=>CORE_VENDOR_LEAD_DAYS[v.category] && effectiveVendorStatus(v)!=='booked' && days!==null && days<=CORE_VENDOR_LEAD_DAYS[v.category]);
   const items = [];
   if(overdueTasks>0) items.push({sev:4, icon:'warn', text:`${pluralize(overdueTasks,'task','tasks')} overdue`, ctaLabel:'Review', ctaRoute:'my-wedding'});
   behindScheduleVendors.forEach(v=>items.push({sev:3, icon:'warn', text:`${v.category} booking is behind schedule`, ctaLabel:'Review', ctaRoute:'vendors'}));
@@ -7456,7 +7508,7 @@ function homeLiveRecommendedAction(d){
     return {title:'Pick a wedding date', rationale:'Many vendors book up fast once you do, and it unlocks your full planning roadmap.', dueBy:null, ctaLabel:'Set your date', ctaRoute:'my-wedding'};
   }
   const venueEntry = (d.vendors||[]).find(v=>v.category==='Venue');
-  if(!venueEntry || venueEntry.status!=='booked'){
+  if(!venueEntry || effectiveVendorStatus(venueEntry)!=='booked'){
     return {title:'Confirm your venue', rationale:'Based on your date, this is usually the most important next decision.', dueBy:null, ctaLabel:'Review vendors', ctaRoute:'vendors'};
   }
   return null;
@@ -7785,8 +7837,8 @@ function renderHome(){
         <div class="progress-checklist">
           <div class="pc-row" onclick="renderRoute('vendors')">
             <span class="pc-label">Venue</span>
-            <div class="pc-track"><div class="pc-fill ${venueEntry && venueEntry.status==='booked' ? 'pc-complete' : ''}" style="width:${venueEntry && venueEntry.status==='booked' ? 100 : 15}%;"></div></div>
-            <span class="pc-check">${venueEntry && venueEntry.status==='booked' ? '✓ Complete' : 'Not booked yet'}</span>
+            <div class="pc-track"><div class="pc-fill ${venueEntry && effectiveVendorStatus(venueEntry)==='booked' ? 'pc-complete' : ''}" style="width:${venueEntry && effectiveVendorStatus(venueEntry)==='booked' ? 100 : 15}%;"></div></div>
+            <span class="pc-check">${venueEntry && effectiveVendorStatus(venueEntry)==='booked' ? '✓ Complete' : 'Not booked yet'}</span>
           </div>
           <div class="pc-row" onclick="renderRoute('vendors')">
             <span class="pc-label">Vendors</span>
@@ -7834,7 +7886,7 @@ function renderHome(){
 function weddingHealthInsight(ctx){
   const {d, venueEntry, vb, eventsPlanned, overdueTasks, isOverBudget, totalSpent, unallocated} = ctx;
   const candidates = [];
-  if(!(venueEntry && venueEntry.status==='booked')){
+  if(!(venueEntry && effectiveVendorStatus(venueEntry)==='booked')){
     candidates.push({need:100, text:"Venue is the one thing still holding everything else back — booking it unlocks realistic planning for catering, guest capacity, and your timeline."});
   }
   if(vb.total){
@@ -12199,7 +12251,7 @@ function vendorMatchReasons(r){
     reasons.push({text:`No Budget line item is allocated for ${r.category} yet — add one in Budget to track this estimate`, warn:true});
   }
   const statusEntry = (d.vendors||[]).find(v=>v.category===r.category);
-  if(statusEntry && statusEntry.status==='searching'){
+  if(statusEntry && effectiveVendorStatus(statusEntry)==='searching'){
     reasons.push({text:`You haven't booked ${r.category} yet, and you're still inside the typical booking window for your date`, warn:false});
   }
   // v1.46.0: checked against two distinct places now — the venue/wedding Location and the
@@ -12675,7 +12727,8 @@ function universalSearchResults(query){
     if(hay.includes(q)) results.push({type:'Guest', icon:'👤', title:h.label, sub:`${pluralize(householdPartySize(h),'person','people')}${(h.categories||[]).length?' · '+h.categories.join(', '):''}`, action:()=>{ renderRoute('guests'); openHouseholdDetail(h.id); }});
   });
   (d.vendors||[]).forEach(v=>{
-    if(`${v.category} ${v.name||''}`.toLowerCase().includes(q)) results.push({type:'Vendor', icon:'🤝', title:v.category+(v.name&&v.name!=='—'?' — '+v.name:''), sub: v.status==='booked'?'Booked':v.status==='shortlisted'?'Shortlisted':'Searching', action:()=>renderRoute('vendors')});
+    const vName = effectiveVendorName(v); const vStatus = effectiveVendorStatus(v);
+    if(`${v.category} ${vName||''}`.toLowerCase().includes(q)) results.push({type:'Vendor', icon:'🤝', title:v.category+(vName&&vName!=='—'?' — '+vName:''), sub: vStatus==='booked'?'Booked':vStatus==='shortlisted'?'Shortlisted':'Searching', action:()=>renderRoute('vendors')});
   });
   (d.vendorBookings||[]).forEach(vb=>{
     if(`${vb.category} ${vb.vendorName||''} ${vb.contactName||''}`.toLowerCase().includes(q)) results.push({type:'Vendor Contact', icon:'🤝', title: vb.vendorName||vb.category, sub:`${vb.category}${vb.cost?' · '+fmtMoney(vb.cost):''}`, action:()=>{ renderRoute('vendors'); openVendorBookingDetail(vb.id); }});
@@ -13208,6 +13261,7 @@ function renderVendorsModule(){
     <div class="card">
       <div class="card-head"><h4>Vendor Status (Quick View)</h4><span class="d-sub">Grouped by how soon you need to decide — powers your Home dashboard and Event pages</span></div>
       <p style="font-size:13px;color:var(--charcoal-faint);margin-top:0;">For contacts, contracts, cost, and messages on a specific vendor, use My Vendor Team above.</p>
+      ${vendors.some(v=>vendorQuickViewIsDerived(v)) ? `<p style="font-size:12.5px;color:var(--charcoal-faint);margin-top:-8px;">Categories marked "Manage →" already have a real booking in My Vendor Team — their name &amp; status stay in sync automatically, so there's nothing to update here too.</p>` : ''}
       ${renderVendorBucketGroup('Decision Needed Soon', soon, "These categories are either past their typical booking window or you've already shortlisted someone — worth deciding on soon.")}
       ${renderVendorBucketGroup('Later', later, "No rush yet — you're still within a normal planning window for these.")}
       ${renderVendorBucketGroup('Booked', booked, "Nothing booked yet.")}
@@ -13232,7 +13286,7 @@ function renderVendorsModule(){
         const catStatus = vendors.find(v=>v.category===cat);
         return `
         <div class="detail-section" style="margin-top:18px; padding-top:16px;">
-          <div class="detail-section-head"><h4 style="margin:0;">${escapeHtml(cat)}</h4>${catStatus?statusPill(catStatus.status):''}</div>
+          <div class="detail-section-head"><h4 style="margin:0;">${escapeHtml(cat)}</h4>${catStatus?statusPill(effectiveVendorStatus(catStatus)):''}</div>
           <div class="vendor-rec-grid">
             ${byCategory[cat].map(r=>renderVendorRecCard(r)).join('')}
           </div>
@@ -13250,6 +13304,18 @@ function renderVendorBucketGroup(title, list, emptyNote){
         <div class="budget-items-head" style="grid-template-columns:1.2fr 1.4fr 0.9fr 0.5fr;"><span>Category</span><span>Vendor</span><span>Status</span><span></span></div>
         ${list.map(v=>{
           const vi = dashboardData.vendors.indexOf(v);
+          const derived = derivedVendorQuickViewFields(v.category);
+          if(derived){
+            // v1.95.0: a real booking exists for this category — name & status are shown
+            // read-only, derived live from My Vendor Team, rather than hand-edited here.
+            return `
+            <div class="budget-item-row" style="grid-template-columns:1.2fr 1.4fr 0.9fr 0.5fr; align-items:center;">
+              <span class="readonly-cell">${escapeHtml(v.category)}</span>
+              <span class="readonly-cell" title="Derived automatically from My Vendor Team — edit it there.">${escapeHtml(derived.name)}</span>
+              <span>${statusPill(derived.status)}</span>
+              <span class="ch-link" style="cursor:pointer; font-size:11.5px;" onclick="renderRoute('vendors')">Manage →</span>
+            </div>`;
+          }
           return `
           <div class="budget-item-row" style="grid-template-columns:1.2fr 1.4fr 0.9fr 0.5fr; align-items:center;">
             <span class="readonly-cell">${escapeHtml(v.category)}</span>
@@ -14156,7 +14222,10 @@ function getWeddingPartyTimelineItems(){
     id:`bach-${b.id}-${idx}`, day:`${b.label} · ${b.date}`, time:it.time, title:it.title,
     tags:['weddingparty'], location:b.location, notes:b.notes||''
   })));
-  const weekendItems = (d.playbookTimeline||[]).filter(i=>i.tags.includes('weddingparty'));
+  // v1.95.0: includes synthetic entries auto-inferred from each event's own times too (see
+  // masterTimelineItems()), so a wedding party member's call-time schedule isn't empty just
+  // because nobody's manually added a run-of-show moment for that event yet.
+  const weekendItems = masterTimelineItems().filter(i=>i.tags.includes('weddingparty'));
   return [...bachItems, ...weekendItems];
 }
 function renderPartyTimelineTab(){
@@ -14190,7 +14259,11 @@ function renderTimelineList(items, opts){
     <div class="playbook-day">
       <div class="playbook-day-label">${day}</div>
       <div class="${opts.numbered?'pb-numbered':''}">
-        ${sortByTime(items.filter(i=>i.day===day)).map(i=>`
+        ${sortByTime(items.filter(i=>i.day===day)).map(i=> i.synthetic ? `
+          <div class="pb-item pb-item-auto" title="Inferred from this event's own Date &amp; Time fields — add a real moment on the event's own Timeline tab to replace it with something editable.">
+            <div class="pb-time">${timeRangeLabel(i)}</div>
+            <div><div class="pb-title">${i.title} <span class="pb-auto-badge">Auto</span></div>${opts.showTags?`<div class="pb-tags">${i.tags.map(t=>`<span>${t.replace('vendor:','')}</span>`).join('')}</div>`:''}</div>
+          </div>` : `
           <div class="pb-item" onclick="openItemDetail('${i.id}')">
             <div class="pb-time">${timeRangeLabel(i)}</div>
             <div><div class="pb-title">${i.title}</div>${opts.showTags?`<div class="pb-tags">${i.tags.map(t=>`<span>${t.replace('vendor:','')}</span>`).join('')}</div>`:''}</div>
@@ -14668,10 +14741,62 @@ function autoCompleteTasksWithAction(actionRoute){
   });
   return changed;
 }
+// v1.95.0 — Operations View cluster, part 4 of 4: the Master Timeline. Natasha's confirmed
+// direction: rather than build a second, separate "Master Timeline" feature, pull MORE into the
+// Playbook Timeline that already spans the whole wedding week — specifically, each event's own
+// Date/Time fields (Start Time, End Time, Access Time) — so the timeline is never sparse or empty
+// just because nobody's manually typed in a run-of-show moment yet. These are computed at render
+// time only (never saved to dashboardData.playbookTimeline), and a synthetic entry is skipped
+// whenever a real, manually-added moment already exists at that exact time for that event, so a
+// well-populated account (like the sample wedding, whose moments already line up with every
+// event's own start/end times) never shows a duplicate.
+// An Access Time is often a combined "time + note" string (e.g. "11:00 AM (florals & henna
+// station setup)") rather than a clean time value — this pulls the clock time back out so it
+// still sorts correctly, and folds the note into the synthetic entry's own title instead.
+function parseLeadingTimeAndNote(raw){
+  if(!raw) return {time:null, note:''};
+  const s = String(raw).trim();
+  const m = /^(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i.exec(s);
+  if(!m) return {time:null, note:s};
+  const time = m[1].trim();
+  const rest = s.slice(m[0].length).trim().replace(/^\(/,'').replace(/\)$/,'').trim();
+  return {time, note:rest};
+}
+function syntheticEventTimelineItems(e){
+  const d = dashboardData;
+  if(!e.dateISO && !e.date) return [];
+  const dayLabel = timelineDayLabelForEvent(e);
+  const realTimesForEvent = new Set((d.playbookTimeline||[]).filter(i=>i.eventId===e.id).map(i=>i.time));
+  const vendorTags = (e.vendorCategories||[]).map(c=>'vendor:'+c);
+  const out = [];
+  if(e.accessTime){
+    const parsed = parseLeadingTimeAndNote(e.accessTime);
+    if(parsed.time && !realTimesForEvent.has(parsed.time)){
+      out.push({id:'auto-access-'+e.id, eventId:e.id, day:dayLabel, time:parsed.time, endTime:null,
+        title:`${e.name} — vendor access begins${parsed.note ? ' ('+parsed.note+')' : ''}`,
+        tags:['coordinator', ...vendorTags], location:e.location||'', notes:'', vendorIds:[], synthetic:true});
+    }
+  }
+  if(e.startTime && !realTimesForEvent.has(e.startTime)){
+    out.push({id:'auto-start-'+e.id, eventId:e.id, day:dayLabel, time:e.startTime, endTime:null,
+      title:`${e.name} begins`, tags:['coordinator','weddingparty'], location:e.location||'', notes:'', vendorIds:[], synthetic:true});
+  }
+  if(e.endTime && !realTimesForEvent.has(e.endTime)){
+    out.push({id:'auto-end-'+e.id, eventId:e.id, day:dayLabel, time:e.endTime, endTime:null,
+      title:`${e.name} ends`, tags:['coordinator'], location:e.location||'', notes:'', vendorIds:[], synthetic:true});
+  }
+  return out;
+}
+function masterTimelineItems(){
+  const d = dashboardData;
+  const real = d.playbookTimeline||[];
+  const synthetic = (d.events||[]).flatMap(e=>syntheticEventTimelineItems(e));
+  return [...real, ...synthetic];
+}
 function renderPlaybookTimelineSection(){
   const d = dashboardData;
   if(!playbookVendorCategory){
-    const cats = Array.from(new Set(d.playbookTimeline.flatMap(i=>i.tags.filter(t=>t.startsWith('vendor:')).map(t=>t.slice(7)))));
+    const cats = Array.from(new Set(masterTimelineItems().flatMap(i=>i.tags.filter(t=>t.startsWith('vendor:')).map(t=>t.slice(7)))));
     playbookVendorCategory = cats[0] || null;
   }
   return `
@@ -14714,7 +14839,7 @@ function switchPlaybookRole(role){
 }
 function renderPlaybookVendorSelect(){
   const d = dashboardData;
-  const cats = Array.from(new Set(d.playbookTimeline.flatMap(i=>i.tags.filter(t=>t.startsWith('vendor:')).map(t=>t.slice(7)))));
+  const cats = Array.from(new Set(masterTimelineItems().flatMap(i=>i.tags.filter(t=>t.startsWith('vendor:')).map(t=>t.slice(7)))));
   if(!cats.length) return '';
   return `<div class="vendor-select-row"><label style="font-size:11.5px; font-weight:700; color:var(--charcoal-faint); text-transform:uppercase;">Previewing as:</label>
     <select onchange="setPlaybookVendorCategory(this.value)">
@@ -14728,10 +14853,11 @@ function setPlaybookVendorCategory(cat){
 }
 function renderPlaybookTimeline(){
   const d = dashboardData;
-  if(!d.playbookTimeline.length){
+  const master = masterTimelineItems();
+  if(!master.length){
     return `<div class="empty-state"><svg class="icon" viewBox="0 0 24 24">${ICONS.playbook}</svg><h4>Your Playbook will build itself</h4><p>As you confirm event times, vendors and your wedding party, Evera assembles your run-of-show automatically — nothing to fill in by hand.</p></div>`;
   }
-  let items = d.playbookTimeline;
+  let items = master;
   if(playbookRole==='vendor'){
     items = playbookVendorCategory ? items.filter(i=>i.tags.includes('vendor:'+playbookVendorCategory)) : [];
   } else if(playbookRole==='weddingparty'){
@@ -19878,7 +20004,10 @@ function exportMailingList(){
    dialog — no new dependency needed for a single-file, backend-free app. */
 function buildPlaybookExportModel(role){
   const d = dashboardData;
-  let items = d.playbookTimeline||[];
+  // v1.95.0: the printed export reflects the same Master Timeline shown on screen — including
+  // entries auto-inferred from an event's own Date/Time fields — so a brand-new account's very
+  // first printed Playbook isn't sparse just because no moments have been manually typed in yet.
+  let items = masterTimelineItems();
   let roleLabel = 'Couple Master';
   if(role==='coordinator') roleLabel = 'Coordinator Run-of-Show';
   if(role==='weddingparty'){ items = items.filter(i=>i.tags.includes('weddingparty')); roleLabel = 'Wedding-Party Guide'; }
@@ -21201,6 +21330,8 @@ function unlinkVendorFromBudgetItem(itemId){
   refreshBudgetItemDetail();
 }
 function vendorStatusFor(category){
+  const derived = derivedVendorQuickViewFields(category);
+  if(derived) return derived.status;
   const v = (dashboardData.vendors||[]).find(v=>v.category===category);
   return v ? v.status : null;
 }
