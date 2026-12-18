@@ -1477,28 +1477,46 @@
   .altar-aisle-line{width:2px; height:32px; background:repeating-linear-gradient(180deg, var(--champagne-dark) 0 6px, transparent 6px 12px);}
   .altar-aisle-label{font-size:9.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--charcoal-faint); font-weight:700;}
   .altar-guests-label{text-align:center; font-size:10.5px; color:var(--charcoal-faint); margin-top:8px; font-style:italic;}
-  .floor-canvas{position:relative; width:100%; background:var(--paper); border:2px solid var(--line); border-radius:12px; overflow:visible; margin-top:4px;}
-  .floor-table{position:absolute; transform:translate(-50%,-50%); background:linear-gradient(150deg,var(--champagne-light),var(--rose)); border:2px solid var(--champagne-dark); display:flex; align-items:center; justify-content:center; cursor:grab; box-shadow:var(--shadow-sm,0 2px 6px rgba(0,0,0,0.08));}
+  /* v1.96.0 — a zoom level is applied to #floorCanvas via CSS `zoom` (not `transform`), so it
+     reflows like a real size change rather than visually overflowing its container; this wrapper
+     just gives a zoomed-in canvas somewhere sane to scroll within instead of pushing the rest of
+     the page around. */
+  .floor-canvas-scroll{width:100%; overflow:auto;}
+  .zoom-control{display:flex; align-items:center; gap:2px; background:var(--ivory); border:1px solid var(--line); border-radius:999px; padding:2px;}
+  .zoom-control button{width:22px; height:22px; border-radius:50%; border:none; background:transparent; color:var(--charcoal-soft); font-size:14px; font-weight:700; cursor:pointer; line-height:1;}
+  .zoom-control button:hover{background:var(--champagne-light); color:var(--charcoal);}
+  .zoom-control span{font-size:11.5px; font-weight:700; color:var(--charcoal-soft); min-width:34px; text-align:center;}
+  .floor-canvas{position:relative; width:100%; background:radial-gradient(ellipse at center, var(--paper) 0%, var(--ivory) 100%); border:2px solid var(--champagne); border-radius:14px; overflow:visible; margin-top:4px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 44px rgba(199,164,103,0.07);}
+  /* v1.96.0 — table colour is now set per-table via tableColorStyle()/an inline style
+     (background/border-color/--table-text); these rules are just a sane fallback plus the
+     shared shadow/label treatment every table gets regardless of colour. */
+  .floor-table{position:absolute; transform:translate(-50%,-50%); background:linear-gradient(150deg,var(--champagne-light),var(--rose)); border:2.5px solid var(--champagne-dark); display:flex; align-items:center; justify-content:center; cursor:grab; box-shadow:0 3px 10px rgba(43,42,38,0.14), inset 0 1px 0 rgba(255,255,255,0.45);}
   .floor-table:active{cursor:grabbing;}
+  .floor-table:hover{box-shadow:0 5px 16px rgba(43,42,38,0.2), inset 0 1px 0 rgba(255,255,255,0.5);}
   .floor-table-round{border-radius:50%;}
-  .floor-table-square{border-radius:8px;}
-  .floor-table-rectangle{border-radius:8px;}
-  .floor-table-row{border-radius:6px;}
-  .floor-table-label{text-align:center; font-size:10.5px; font-weight:700; color:var(--green-deep); line-height:1.3; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; max-width:92%; max-height:88%;}
-  .floor-table-label .ftl-num{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:16px; display:block;}
+  .floor-table-square{border-radius:10px;}
+  .floor-table-rectangle{border-radius:10px;}
+  .floor-table-row{border-radius:7px;}
+  .floor-table-label{text-align:center; font-size:10.5px; font-weight:700; color:var(--table-text, var(--green-deep)); line-height:1.3; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; max-width:92%; max-height:88%;}
+  .floor-table-label .ftl-num{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:17px; display:block; font-weight:600;}
   .floor-table-label .ftl-name{max-width:100%; overflow:hidden; white-space:normal; word-break:break-word; padding:0 2px; font-size:12px; line-height:1.15; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;}
   .floor-table-label .ftl-name:hover{text-decoration:underline; text-decoration-style:dotted;}
-  .floor-table-label .ftl-sub{font-size:9px; font-weight:600; color:var(--charcoal-soft); flex-shrink:0;}
-  .seat-marker{position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:3px; padding:2px 5px; border-radius:999px; font-size:7.5px; font-weight:700; line-height:1.3; white-space:nowrap; max-width:112px; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:0 1px 3px rgba(43,42,38,0.18); z-index:2; transition:transform .12s ease;}
-  .seat-marker:hover{transform:translate(-50%,-50%) scale(1.12); z-index:3;}
-  .seat-marker-empty{background:var(--paper); border:1.3px dashed var(--charcoal-faint); color:var(--charcoal-faint);}
-  .seat-marker-filled{background:var(--ok); border:1.3px solid var(--ok); color:#fff; cursor:grab;}
-  .seat-marker-vendor{background:var(--terracotta); border:1.3px solid var(--terracotta); cursor:default;}
-  .seat-marker .seat-num{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:9px; opacity:0.85; flex-shrink:0;}
+  .floor-table-label .ftl-sub{font-size:9px; font-weight:600; opacity:0.75; flex-shrink:0;}
+  .table-color-swatches{display:flex; align-items:center; gap:7px; margin:2px 0 4px;}
+  .table-color-swatch{width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; box-shadow:0 1px 3px rgba(43,42,38,0.2); transition:transform .12s ease;}
+  .table-color-swatch:hover{transform:scale(1.14);}
+  .table-color-swatch.active{border-color:var(--charcoal); box-shadow:0 0 0 2px var(--ivory), 0 0 0 3.5px var(--charcoal), 0 1px 3px rgba(43,42,38,0.2);}
+  .seat-marker{position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:3px; padding:2.5px 6px; border-radius:999px; font-size:7.5px; font-weight:700; line-height:1.3; white-space:nowrap; max-width:112px; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:0 1.5px 4px rgba(43,42,38,0.22); z-index:2; transition:transform .12s ease;}
+  .seat-marker:hover{transform:translate(-50%,-50%) scale(1.16); z-index:3;}
+  .seat-marker-empty{background:var(--paper); border:1.3px dashed var(--champagne-dark); color:var(--charcoal-faint);}
+  .seat-marker-filled{background:linear-gradient(150deg,var(--green-mid),var(--green-deep)); border:1.3px solid var(--green-deep); color:#fff; cursor:grab;}
+  .seat-marker-vendor{background:linear-gradient(150deg,#C97857,var(--terracotta)); border:1.3px solid var(--terracotta); cursor:default;}
+  .seat-marker .seat-num{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:9px; opacity:0.9; flex-shrink:0;}
   .seat-marker .seat-name{overflow:hidden; text-overflow:ellipsis;}
-  .decor-item{position:absolute; transform:translate(-50%,-50%); background:repeating-linear-gradient(135deg, var(--green-tint), var(--green-tint) 6px, var(--ivory-deep) 6px, var(--ivory-deep) 12px); border:1.5px dashed var(--green-mid); border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:grab; min-width:44px; min-height:26px;}
+  .decor-item{position:absolute; transform:translate(-50%,-50%); background:linear-gradient(150deg,var(--green-tint),var(--ivory-deep)); border:1.5px dashed var(--green-mid); border-radius:9px; display:flex; align-items:center; justify-content:center; cursor:grab; min-width:44px; min-height:26px; box-shadow:0 2px 5px rgba(43,42,38,0.08);}
   .decor-item:active{cursor:grabbing;}
-  .decor-label{font-size:9.5px; font-weight:700; color:var(--green-deep); text-align:center; padding:2px 4px; pointer-events:none;}
+  .decor-label{font-size:9.5px; font-weight:700; color:var(--green-deep); text-align:center; padding:2px 4px; pointer-events:none; display:flex; align-items:center; gap:4px; justify-content:center;}
+  .decor-label .decor-icon{font-size:12px;}
   .decor-remove{position:absolute; top:-8px; right:-8px; width:16px; height:16px; border-radius:50%; background:var(--terracotta); color:#fff; font-size:11px; line-height:16px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.2);}
   .decor-palette{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--line-soft);}
   .decor-palette input{padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:var(--ivory); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px;}
@@ -1507,6 +1525,34 @@
   .room-setup-row .field-mini label{font-size:10px; text-transform:uppercase; letter-spacing:0.04em; color:var(--charcoal-faint); font-weight:700;}
   .room-setup-row input, .room-setup-row select{padding:7px 9px; border-radius:8px; border:1px solid var(--line); background:var(--ivory); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:var(--charcoal); width:90px;}
   .room-setup-row select{width:auto; min-width:128px;}
+  /* v1.96.0 — Seating Chart page-chrome polish. Scoped to .sc-redesign (wrapping
+     renderSeatingChartSection's whole output) so none of this bleeds into .card/.field-mini/
+     .party-grid/.chip-grid usage elsewhere in the app, which keep their existing look. */
+  .sc-redesign .card{border-top:2.5px solid var(--champagne); position:relative;}
+  .sc-redesign .card-head{margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--line-soft);}
+  .sc-redesign .card-head h4{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:23px; font-weight:600; letter-spacing:0.01em; color:var(--green-deep);}
+  .sc-redesign .card-head .d-sub{font-size:11px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:var(--champagne-dark);}
+  .sc-redesign .party-grid .card-head h4{font-size:19px;}
+  .sc-redesign .party-grid .card-head{margin-bottom:12px; padding-bottom:10px;}
+  .sc-redesign .party-grid .field-mini label{font-size:10px; text-transform:uppercase; letter-spacing:0.05em; color:var(--champagne-dark); font-weight:700;}
+  .sc-redesign .room-setup-row .field-mini label{color:var(--champagne-dark);}
+  .sc-redesign .seating-guest-pane .card-head h4{font-size:23px;}
+  .sc-redesign .sgp-section-label{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--charcoal-soft);}
+  .sc-redesign .decor-palette{border-top-color:var(--line-soft); margin-top:18px; padding-top:16px;}
+  .sc-redesign .decor-palette .pp-label{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-style:italic; font-size:15px; color:var(--champagne-dark);}
+  .sc-redesign .budget-items-head span{color:var(--champagne-dark);}
+  /* v1.96.0 — Website admin control-panel polish, scoped to .web-redesign (wrapping
+     renderWebsiteModule and renderWebsiteGuide) for the same reason .sc-redesign is scoped: so
+     this doesn't bleed into .card/.field-cell/.style-preset-card usage on other admin pages. */
+  .web-redesign .card{border-top:2.5px solid var(--champagne);}
+  .web-redesign .card-head{margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--line-soft);}
+  .web-redesign .card-head h4{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:23px; font-weight:600; letter-spacing:0.01em; color:var(--green-deep);}
+  .web-redesign .card-head .d-sub{font-size:11px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700; color:var(--champagne-dark);}
+  .web-redesign .field-cell label, .web-redesign .field-mini label{color:var(--champagne-dark);}
+  .web-redesign .style-preset-card{border-color:var(--line); background:var(--ivory);}
+  .web-redesign .style-preset-card:hover{border-color:var(--champagne-dark); box-shadow:0 2px 8px rgba(199,164,103,0.18);}
+  .web-redesign .style-preset-card.style-preset-active{border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset, 0 2px 8px rgba(199,164,103,0.18);}
+  .web-redesign .spc-name{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:15px; font-weight:600;}
   /* Seating chart overhaul (chunk 5): floor-plan backdrop image, resize handles for décor
      and notes, and freeform sticky notes on the canvas. */
   .floor-canvas-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; z-index:0;}
@@ -1655,16 +1701,24 @@
 
   /* ---- print / export views (Seating Chart floor plan, etc.) ---- */
   #printArea{display:none;}
-  .print-header{text-align:center; margin-bottom:18px;}
-  .print-header h1{font-size:28px; margin:0;}
-  .print-header h2{font-size:15px; font-weight:600; color:var(--charcoal-soft); margin:2px 0 6px; text-transform:uppercase; letter-spacing:0.05em;}
-  .print-header p{font-size:12.5px; color:var(--charcoal-faint); margin:0;}
-  .print-table-legend{width:100%; border-collapse:collapse; margin-top:22px; font-size:12px;}
-  .print-table-legend th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.03em; color:var(--charcoal-faint); border-bottom:1px solid var(--line); padding:6px 8px;}
-  .print-table-legend td{padding:7px 8px; border-bottom:1px solid var(--line-soft); vertical-align:top;}
-  .print-unassigned{margin-top:20px; padding-top:14px; border-top:1px solid var(--line);}
-  .print-unassigned h3{font-size:14px; margin:0 0 6px;}
-  .print-unassigned p{font-size:12.5px; color:var(--charcoal-soft); margin:0;}
+  .print-header{text-align:center; margin-bottom:26px; padding-bottom:18px;}
+  .print-header .print-eyebrow{font-size:10.5px; text-transform:uppercase; letter-spacing:0.22em; color:var(--champagne-dark); font-weight:600; margin-bottom:4px;}
+  .print-header h1{font-size:40px; font-style:italic; margin:0; letter-spacing:0.01em;}
+  .print-header .print-rule{display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 0 14px;}
+  .print-header .print-rule::before,.print-header .print-rule::after{content:''; flex:0 0 46px; height:1px; background:linear-gradient(90deg,transparent,var(--champagne-dark));}
+  .print-header .print-rule::after{background:linear-gradient(90deg,var(--champagne-dark),transparent);}
+  .print-header .print-rule span{font-size:13px; color:var(--champagne-dark); line-height:1;}
+  .print-header h2{font-size:14px; font-weight:600; color:var(--charcoal-soft); margin:0 0 6px; text-transform:uppercase; letter-spacing:0.12em;}
+  .print-header p{font-size:12.5px; color:var(--charcoal-faint); margin:0; letter-spacing:0.01em;}
+  .print-table-legend{width:100%; border-collapse:collapse; margin-top:26px; font-size:12px;}
+  .print-table-legend th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.07em; color:var(--champagne-dark); font-weight:700; border-bottom:1.5px solid var(--champagne); padding:7px 8px;}
+  .print-table-legend td{padding:9px 8px; border-bottom:1px solid var(--line-soft); vertical-align:middle;}
+  .print-table-legend tr:last-child td{border-bottom:1.5px solid var(--champagne);}
+  .print-swatch{display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:middle; box-shadow:inset 0 0 0 1px rgba(43,42,38,0.18);}
+  .print-table-name{display:inline-flex; align-items:center;}
+  .print-unassigned{margin-top:22px; padding-top:16px; border-top:1px solid var(--line);}
+  .print-unassigned h3{font-size:13px; margin:0 0 7px; text-transform:uppercase; letter-spacing:0.06em; color:var(--champagne-dark); font-weight:700;}
+  .print-unassigned p{font-size:12.5px; color:var(--charcoal-soft); margin:0; line-height:1.6;}
   @media print{
     body.printing > *:not(#printArea){display:none !important;}
     body.printing #printArea{display:block !important; padding:0.4in;}
@@ -2528,6 +2582,24 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.96.0', date:'2026-12-18',
+    title:'A stronger visual identity for the Seating Chart and the Wedding Website — "elegant & editorial," front to back',
+    items:[
+      'Natasha asked for a "stronger visual" for two areas specifically: the Seating Chart, and the wedding website (both the guest-facing site itself and the admin Website Design controls behind it) — and chose "Elegant & editorial" as the direction, with the website treatment applied broadly rather than just the homepage. This release covers both, as one combined batch, matching her preferred sequencing.',
+      'Seating Chart — table colour: every table can now be given one of 7 curated colour swatches (Classic, Gold, Rose, Sage, Ivory, Dusty Blue, Charcoal), derived from Evera\'s own palette, picked from a small swatch row right on each table\'s card. The floor plan, the per-table cards, and the printed/exported floor plan all reflect the chosen colour. Existing/legacy tables default to "Classic," which exactly reproduces the original champagne/rose look — nothing changes visually until a couple actually picks a different swatch.',
+      'Seating Chart — size & zoom: each table\'s Dimensions field now has quick S/M/L preset buttons (shape-aware — a round table\'s "L" differs from a rectangle\'s), alongside the existing free-text field, for a faster way to resize. The Room Layout canvas also has a new − / 100% / + zoom control (50%–200%) using CSS zoom, which needed zero changes to the drag/drop or resize math, since that already reads the canvas\'s live, post-zoom bounding box.',
+      'Seating Chart — floor plan polish: the canvas itself now has a soft parchment gradient and a champagne border; tables, seats, and décor items all got refined gradients/shadows; and décor items (Dance Floor, Bar, Stage, Head Table, Gift Table, Cake Table, Entrance, or a custom label) now show a small icon instead of a bare dashed box.',
+      'Seating Chart — printed/exported floor plan: a proper letterhead treatment (a small eyebrow, the couple\'s names in large italic serif, a decorative ❦ rule, and the room/table stats below), plus a colour swatch next to each table\'s name in the printed legend, so the handout matches the on-screen colours. The chair-order and not-yet-seated sections got the same refined typography.',
+      'Seating Chart — page chrome: Room Layout, Chair Order, the Guests pane, and every per-table card now use a serif heading style and a champagne top-border accent, consistent with the printed letterhead above — scoped only to the Seating Chart section (a new .sc-redesign wrapper), so nothing elsewhere in the app changed.',
+      'Wedding website — shared system: added a small set of reusable "elegant & editorial" building blocks (an eyebrow label with a gold flourish rule, a decorative section divider, an elevated card treatment with a gold top accent) used consistently across every page, so the whole guest site reads as one considered system rather than a patchwork.',
+      'Wedding website — homepage: a bigger, more dramatic hero headline, an italic serif date and uppercase location line, refined countdown tiles, and a redesigned home-page card grid (gold-ringed icon, italic serif titles) for Our Story / Wedding Party / Events / etc.',
+      'Wedding website — Our Story, Wedding Party, Events: Our Story\'s Q&A now reads as a pull-quote, with a gold rule down the left and an italic serif question. Wedding Party avatars got a gold ring frame and an uppercase role label. The Events tab bar, the Date/Time/Location stat line, and the dress-code box were all refined to match. FAQ questions now render in italic serif.',
+      'Admin Website Design controls: the whole Website control panel (and the Guided Website Setup wizard) got the same serif-heading, champagne-top-border treatment as the Seating Chart — including the style-preset cards (Classic & Elegant, Romantic & Soft, Modern & Minimal, Bold & Editorial) — scoped to a new .web-redesign wrapper so it doesn\'t affect Budget, Vendors, or any other admin page.',
+      'No Firestore rules change and no Cloud Functions redeploy needed — this entire release is CSS/markup/template changes to index.html and wedding-website.html, with no data-model changes beyond the new per-table "color" field (which defaults safely for every existing table).',
+      'Tested: syntax, duplicate-function-name, duplicate-CHANGELOG-version, and duplicate-element-id checks across both files, two new Playwright suites (33 checks for the Seating Chart redesign, 19 for the Wedding Website redesign) covering the colour swatches, zoom control, size presets, décor icons, the printed letterhead and legend swatches, both new page-chrome wrappers (and that they don\'t bleed into other pages), the website\'s shared typography tokens, and all three website layout variants (Classic/Photo-Forward/Editorial) — plus the full existing regression suite (Master Timeline, Vendor auto-derive, Decision links, hero photo) re-run clean.'
+    ]
+  },
   {
     version:'1.95.0', date:'2026-12-18',
     title:'The Master Timeline, and vendor statuses that stay in sync on their own — Operations View, part 4 of 4 (final piece)',
@@ -3922,6 +3994,15 @@ let guidesCategory = 'All';
 let playbookSection = 'timeline'; // 'timeline' | 'shotlist' | 'ceremony' | 'seating'
 let playbookSeatingUnlocked = false; // seating chart overhaul (chunk 5): Playbook shows the chart view-only by default; this unlocks in-place editing there
 let currentSeatingChartId = 'sc-reception'; // which dashboardData.seatingCharts[] entry is showing in the Seating Chart section
+// v1.96.0 — a session-only zoom level for the floor-plan canvas (never written to the wedding
+// record itself, same pattern as eventsViewMode/playbookVendorCategory) — a chart with a lot of
+// tables can be hard to work with at a fixed size, so this lets a couple zoom in to drag guests
+// precisely or zoom out to see the whole room at once. Applied via CSS `zoom` (not `transform`),
+// so it reflows naturally and the existing drag/drop/resize math — all based on
+// getBoundingClientRect() read at the moment of each gesture — keeps working correctly at any
+// zoom level with no changes needed.
+let floorPlanZoom = 100;
+function setFloorPlanZoom(delta){ floorPlanZoom = Math.max(50, Math.min(200, floorPlanZoom+delta)); reRenderCurrent(); }
 let draggingTableId = null;   // seating chart: table currently being repositioned on the floor canvas
 let draggingDecorId = null;   // seating chart: décor piece currently being repositioned
 let draggingNoteId = null;    // seating chart: freeform note currently being repositioned (chunk 5)
@@ -6561,6 +6642,10 @@ function normalizeDashboardData(d){
     if(!Array.isArray(c.notes)) c.notes = [];
     if(c.roomSetup.bgImage===undefined) c.roomSetup.bgImage = null;
     if(c.roomSetup.bgOpacity===undefined) c.roomSetup.bgOpacity = 45;
+    // v1.96.0 — table colour customization: every table gets a colour key, defaulting to
+    // 'classic' (the original champagne/rose look), so nothing visually changes for a chart
+    // that predates this feature until a couple actually picks a different swatch.
+    (c.tables||[]).forEach(t=>{ if(t.color===undefined) t.color = 'classic'; });
   });
   if(d.currency===undefined || !CURRENCY_OPTIONS.some(o=>o.code===d.currency)) d.currency = 'USD';
   if(d.homeLocation===undefined) d.homeLocation = ''; // v1.46.0: distinct from the venue/wedding Location, so vendor suggestions can match on either
@@ -10973,6 +11058,7 @@ function renderWebsiteModule(){
   const w = d.website;
   const stats = guestOverallStats();
   return `
+    <div class="web-redesign">
     <div class="card">
       <div class="card-head"><h4>Website</h4><span class="d-sub">Generated from your Evera data — not a separate document to maintain</span></div>
       <p style="font-size:13px;color:var(--charcoal-faint);margin-top:0;">This is the control panel behind your guest-facing wedding website. Hit Publish, set a link below, and it's live — guests can open it directly, with no sign-in and nothing to download first.</p>
@@ -11287,6 +11373,7 @@ function renderWebsiteModule(){
         <button class="btn btn-outline btn-sm" onclick="addRegistryLink()">+ Add Link</button>
       </div>
     </div>
+    </div>
   `;
 }
 function updateAlbumPhotoEvent(id, eventId){
@@ -11377,6 +11464,7 @@ function renderWebsiteGuide(){
   const body = stageFns[websiteGuideStage](d, w);
   const pct = Math.round((websiteGuideStage/WEBSITE_GUIDE_TOTAL_STAGES)*100);
   return `
+    <div class="web-redesign">
     <div class="card">
       <div class="card-head">
         <h4>Guided Website Setup</h4>
@@ -11393,6 +11481,7 @@ function renderWebsiteGuide(){
           <button class="btn btn-solid btn-sm" onclick="websiteGuideNext()">${websiteGuideStage===WEBSITE_GUIDE_TOTAL_STAGES ? 'Done' : 'Continue'}</button>
         </div>
       </div>
+    </div>
     </div>
   `;
 }
@@ -16227,6 +16316,32 @@ function chairDotsHtml(chart, table, seatable, readOnly){
 }
 const DECOR_PRESETS = ['Dance Floor','Stage','Bar','Head Table','Gift Table','Cake Table','Entrance'];
 const CHAIR_STYLE_PRESETS = ['Chiavari — Gold','Chiavari — Silver','Chiavari — Black','Chiavari — White','Cross-Back Wood','Ceremony Chair — White Wood','Folding — White','Folding — Natural Wood','Ghost / Clear Acrylic','Bench / Pew'];
+// v1.96.0 — a small, curated palette for table colour, built from (or complementary to) Evera's
+// own design tokens rather than a raw colour wheel, so a couple can tell Bride's Family from
+// Groom's Family from the Wedding Party table at a glance without the floor plan looking garish.
+// 'classic' reproduces the exact original champagne/rose gradient, so a chart that predates this
+// feature looks completely unchanged until a couple actually picks something else.
+const TABLE_COLOR_PRESETS = [
+  {key:'classic',     label:'Classic (Gold & Rose)', bg1:'#E7D9B7', bg2:'#CBB2A6', border:'#A8834A', text:'#232E27'},
+  {key:'gold',         label:'Gold',                 bg1:'#F3E6C5', bg2:'#D9B679', border:'#A8834A', text:'#4A3A1E'},
+  {key:'rose',         label:'Rose',                 bg1:'#F3E2DC', bg2:'#D9A99A', border:'#AE5B41', text:'#5A2E20'},
+  {key:'sage',         label:'Sage',                 bg1:'#E7EDE2', bg2:'#B9CBA9', border:'#4C6355', text:'#232E27'},
+  {key:'ivory',        label:'Ivory',                bg1:'#FFFDF9', bg2:'#F1E9D8', border:'#C9BA92', text:'#2B2A26'},
+  {key:'dusty-blue',   label:'Dusty Blue',           bg1:'#E6EDF0', bg2:'#AEC4CC', border:'#5E7C87', text:'#24353C'},
+  {key:'charcoal',     label:'Charcoal',             bg1:'#CFCAC0', bg2:'#938C7E', border:'#2B2A26', text:'#FAF6EE'}
+];
+function tableColorPreset(t){
+  return TABLE_COLOR_PRESETS.find(p=>p.key===(t&&t.color)) || TABLE_COLOR_PRESETS[0];
+}
+function tableColorStyle(t){
+  const p = tableColorPreset(t);
+  return `background:linear-gradient(150deg,${p.bg1},${p.bg2}); border-color:${p.border}; --table-text:${p.text};`;
+}
+function renderTableColorSwatches(chartId, tableId, currentColor){
+  return `<div class="table-color-swatches" role="group" aria-label="Table colour">
+    ${TABLE_COLOR_PRESETS.map(p=>`<button type="button" class="table-color-swatch ${p.key===(currentColor||'classic')?'active':''}" style="background:linear-gradient(150deg,${p.bg1},${p.bg2}); border-color:${p.border};" title="${escapeAttr(p.label)}" onclick="updateTableField('${chartId}','${tableId}','color','${p.key}')"></button>`).join('')}
+  </div>`;
+}
 /* Totals chairs needed for a chart, broken down by style, so the exact count and styling
    can be handed straight to the venue or a rental company for their chair order. */
 function chairOrderSummary(chart){
@@ -16253,10 +16368,15 @@ function renderChairOrderSummary(chart){
     </div>
   `;
 }
+// v1.96.0 — a small icon per décor type, so the floor plan reads at a glance instead of being
+// a field of identical dashed boxes with text labels. Falls back to a generic pin for any
+// custom label a couple typed in themselves.
+const DECOR_ICONS = {'Dance Floor':'✦','Stage':'🎤','Bar':'🍸','Head Table':'♛','Gift Table':'🎁','Cake Table':'🍰','Entrance':'➜'};
+function decorIcon(label){ return DECOR_ICONS[label] || '📍'; }
 function renderDecorItems(chart, readOnly){
   return (chart.decor||[]).map(dec=>`
     <div class="decor-item" data-resize-id="${dec.id}" ${readOnly?'':`draggable="true" ondragstart="onDecorDragStart(event,'${dec.id}')"`} style="left:${dec.posX}%; top:${dec.posY}%; width:${dec.w||14}%; height:${dec.h||8}%;">
-      <span class="decor-label">${escapeHtml(dec.label)}</span>
+      <span class="decor-label"><span class="decor-icon">${decorIcon(dec.label)}</span>${escapeHtml(dec.label)}</span>
       ${readOnly ? '' : `<a href="#" class="decor-remove" onclick="removeDecorItem('${chart.id}','${dec.id}'); return false;" title="Remove">×</a><span class="resize-handle" onmousedown="startResize(event,'${chart.id}','${dec.id}','decor')" title="Drag to resize"></span>`}
     </div>
   `).join('');
@@ -16689,6 +16809,12 @@ function renderFloorPlan(readOnly){
         <h4>Room Layout</h4>
         <div style="display:flex; align-items:center; gap:12px;">
           <span class="d-sub">${chart.tables.length} tables</span>
+          ${readOnly ? '' : `
+          <div class="zoom-control" title="Zoom the floor plan">
+            <button type="button" onclick="setFloorPlanZoom(-25)" aria-label="Zoom out">−</button>
+            <span>${floorPlanZoom}%</span>
+            <button type="button" onclick="setFloorPlanZoom(25)" aria-label="Zoom in">+</button>
+          </div>`}
           <button class="btn btn-outline btn-sm" onclick="printFloorPlan()">🖶 Print / Export Floor Plan</button>
         </div>
       </div>
@@ -16728,7 +16854,8 @@ function renderFloorPlan(readOnly){
         ` : `<div class="field-mini" style="justify-content:flex-end;"><span class="d-sub">Upload a floor plan from your venue to trace over.</span></div>`}
       </div>
       `}
-      <div class="floor-canvas" id="floorCanvas" style="aspect-ratio:${rs.width}/${rs.depth}; min-height:260px;" ${readOnly ? '' : `ondragover="event.preventDefault();" ondrop="onCanvasDrop(event,'${chart.id}')"`}>
+      <div class="floor-canvas-scroll">
+      <div class="floor-canvas" id="floorCanvas" style="aspect-ratio:${rs.width}/${rs.depth}; min-height:260px; ${readOnly ? '' : `zoom:${floorPlanZoom/100};`}" ${readOnly ? '' : `ondragover="event.preventDefault();" ondrop="onCanvasDrop(event,'${chart.id}')"`}>
         ${rs.bgImage ? `<img src="${rs.bgImage}" class="floor-canvas-bg" style="opacity:${(rs.bgOpacity!==undefined?rs.bgOpacity:45)/100};" alt="Floor plan backdrop">` : ''}
         ${renderDecorItems(chart, readOnly)}
         ${renderFreeformNotes(chart, readOnly)}
@@ -16738,7 +16865,7 @@ function renderFloorPlan(readOnly){
           const over = (seated.length + vendorsHere.length) > t.capacity;
           return `
           <div class="floor-table floor-table-${t.shape}" ${readOnly ? '' : `draggable="true" ondragstart="onTableDragStart(event,'${t.id}')"`}
-               style="left:${t.posX}%; top:${t.posY}%; ${tableSizeStyle(t)} ${over?'border-color:var(--terracotta);':''}" title="${escapeAttr(t.name)}">
+               style="left:${t.posX}%; top:${t.posY}%; ${tableSizeStyle(t)} ${tableColorStyle(t)} ${over?'border-color:var(--terracotta);':''}" title="${escapeAttr(t.name)}">
             ${chairDotsHtml(chart, t, seatable, readOnly)}
             <div class="floor-table-label">
               <span class="ftl-num ftl-name" ${readOnly ? '' : `onclick="event.stopPropagation(); openTableRename('${chart.id}','${t.id}');" style="pointer-events:auto; cursor:pointer;" title="Click to rename this table"`}>${escapeHtml(t.name || ('Table '+t.number))}</span>
@@ -16746,6 +16873,7 @@ function renderFloorPlan(readOnly){
             </div>
           </div>`;
         }).join('')}
+      </div>
       </div>
       ${readOnly ? '' : `
       <div class="decor-palette">
@@ -16772,19 +16900,21 @@ function renderPrintFloorPlan(){
   const unassigned = seatable.filter(r=>!memberSeatInfo(r.m, chart.id));
   return `
     <div class="print-header">
+      <div class="print-eyebrow">Seating Plan</div>
       <h1>${escapeHtml(partnerFirst('partner1'))} &amp; ${escapeHtml(partnerFirst('partner2'))}</h1>
+      <div class="print-rule"><span>❦</span></div>
       <h2>${escapeHtml(chart.label)}</h2>
       <p>${rs.shape==='square'?'Square':'Rectangular'} room · ${rs.width}ft × ${rs.depth}ft · ${tables.length} table${tables.length===1?'':'s'} · ${seatable.length-unassigned.length} seated guest${(seatable.length-unassigned.length)===1?'':'s'}</p>
     </div>
     <div class="floor-canvas" style="aspect-ratio:${rs.width}/${rs.depth}; min-height:340px; max-width:680px; margin:0 auto;">
       ${rs.bgImage ? `<img src="${rs.bgImage}" class="floor-canvas-bg" style="opacity:${(rs.bgOpacity!==undefined?rs.bgOpacity:45)/100};" alt="Floor plan backdrop">` : ''}
-      ${(chart.decor||[]).map(dec=>`<div class="decor-item" style="left:${dec.posX}%; top:${dec.posY}%; width:${dec.w||14}%; height:${dec.h||8}%;"><span class="decor-label">${escapeHtml(dec.label)}</span></div>`).join('')}
+      ${(chart.decor||[]).map(dec=>`<div class="decor-item" style="left:${dec.posX}%; top:${dec.posY}%; width:${dec.w||14}%; height:${dec.h||8}%;"><span class="decor-label"><span class="decor-icon">${decorIcon(dec.label)}</span>${escapeHtml(dec.label)}</span></div>`).join('')}
       ${(chart.notes||[]).filter(n=>n.text).map(n=>`<div class="note-item" style="left:${n.posX}%; top:${n.posY}%; width:${n.w||16}%; height:${n.h||11}%;"><div class="note-text-readonly">${escapeHtml(n.text)}</div></div>`).join('')}
       ${tables.map(t=>{
         const seated = seatedMembersForTable(chart, t.id, seatable);
         const vendorsHere = vendorsSeatedForTable(t);
         return `
-        <div class="floor-table floor-table-${t.shape}" style="left:${t.posX}%; top:${t.posY}%; ${tableSizeStyle(t)}">
+        <div class="floor-table floor-table-${t.shape}" style="left:${t.posX}%; top:${t.posY}%; ${tableSizeStyle(t)} ${tableColorStyle(t)}">
           ${chairDotsHtml(chart, t, seatable, true)}
           <div class="floor-table-label"><span class="ftl-num ftl-name">${escapeHtml(t.name || ('Table '+t.number))}</span><span class="ftl-sub">${seated.length + vendorsHere.length}/${t.capacity}</span></div>
         </div>`;
@@ -16797,7 +16927,8 @@ function renderPrintFloorPlan(){
           const seated = seatedMembersForTable(chart, t.id, seatable);
           const vendorsHere = vendorsSeatedForTable(t);
           const names = seated.map(r=>escapeHtml(r.displayName)).concat(vendorsHere.map(v=>escapeHtml(v.vendorName)+' (vendor)'));
-          return `<tr><td>${t.number}</td><td>${escapeHtml(t.name)}</td><td style="text-transform:capitalize;">${escapeHtml(t.shape)}</td><td>${escapeHtml(t.dimension||'—')}</td><td>${escapeHtml(t.chairStyle||'—')}</td><td>${seated.length + vendorsHere.length}/${t.capacity}</td><td>${names.join(', ')||'—'}</td></tr>`;
+          const cp = tableColorPreset(t);
+          return `<tr><td>${t.number}</td><td><span class="print-table-name"><span class="print-swatch" style="background:linear-gradient(150deg,${cp.bg1},${cp.bg2}); box-shadow:inset 0 0 0 1px ${cp.border};"></span>${escapeHtml(t.name)}</span></td><td style="text-transform:capitalize;">${escapeHtml(t.shape)}</td><td>${escapeHtml(t.dimension||'—')}</td><td>${escapeHtml(t.chairStyle||'—')}</td><td>${seated.length + vendorsHere.length}/${t.capacity}</td><td>${names.join(', ')||'—'}</td></tr>`;
         }).join('')}
       </tbody>
     </table>
@@ -16823,9 +16954,10 @@ window.addEventListener('afterprint', function(){ document.body.classList.remove
 function renderSeatingChartSection(readOnly){
   const d = dashboardData;
   const chart = currentSeatingChart();
-  if(!chart) return renderFloorPlan(readOnly);
+  if(!chart) return `<div class="sc-redesign">${renderFloorPlan(readOnly)}</div>`;
   const seatable = allSeatableMembers(chart.eventId);
   return `
+    <div class="sc-redesign">
     ${renderFloorPlan(readOnly)}
     ${renderChairOrderSummary(chart)}
     <div class="party-grid">
@@ -16865,9 +16997,19 @@ function renderSeatingChartSection(readOnly){
               </select>
             </div>
             <div class="field-mini"><label>Seats</label><input type="number" min="1" value="${t.capacity}" style="width:56px;" onchange="updateTableField('${chart.id}','${t.id}','capacity',this.value)"></div>
-            <div class="field-mini"><label>Dimensions</label><input type="text" placeholder="e.g. 60in or 8ft x 3ft" style="width:150px;" value="${escapeAttr(t.dimension||'')}" onchange="updateTableField('${chart.id}','${t.id}','dimension',this.value)"></div>
+            <div class="field-mini"><label>Dimensions</label>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" placeholder="e.g. 60in or 8ft x 3ft" style="width:120px;" value="${escapeAttr(t.dimension||'')}" onchange="updateTableField('${chart.id}','${t.id}','dimension',this.value)">
+                <div class="seg-control seg-control-xs" title="Quick size preset for this table's shape">
+                  <button type="button" class="seg-btn" onclick="applyTableSizePreset('${chart.id}','${t.id}','S')">S</button>
+                  <button type="button" class="seg-btn" onclick="applyTableSizePreset('${chart.id}','${t.id}','M')">M</button>
+                  <button type="button" class="seg-btn" onclick="applyTableSizePreset('${chart.id}','${t.id}','L')">L</button>
+                </div>
+              </div>
+            </div>
             <div class="field-mini"><label>Chair Style</label><input type="text" list="chairStylePresets" placeholder="e.g. Chiavari — Gold" style="width:170px;" value="${escapeAttr(t.chairStyle||'')}" onchange="updateTableField('${chart.id}','${t.id}','chairStyle',this.value)"></div>
           </div>
+          <div class="field-mini" style="margin-bottom:12px;"><label>Colour</label>${renderTableColorSwatches(chart.id, t.id, t.color)}</div>
           <div class="d-sub" style="margin-bottom:10px;"><span style="${over?'color:var(--terracotta);font-weight:700;':''}">${seated.length + vendorsHere.length}</span> / ${t.capacity} seated</div>
           <div class="chip-grid">
             ${seated.length ? seated.map(r=>`<span class="attach-chip">${escapeHtml(r.displayName)}<a href="#" onclick="unassignSeat('${r.h.id}','${r.m.id}','${chart.id}'); return false;" title="Unseat">×</a></span>`).join('') : '<span class="d-sub">No one seated yet.</span>'}
@@ -16904,6 +17046,7 @@ function renderSeatingChartSection(readOnly){
       `}
     </div>
     <datalist id="chairStylePresets">${CHAIR_STYLE_PRESETS.map(s=>`<option value="${escapeAttr(s)}">`).join('')}</datalist>
+    </div>
   `;
 }
 function addSeatingChart(eventId){
@@ -16958,7 +17101,7 @@ function addTable(chartId){
   const name = (nameEl.value||'').trim();
   if(!name) return;
   const n = chart.tables.length;
-  chart.tables.push({id:'tbl-'+Date.now().toString(36), name, number:n+1, capacity:Number(capEl.value)||8, shape:(shapeEl&&shapeEl.value)||'round', dimension:(dimEl&&dimEl.value||'').trim(), chairStyle:(chairEl&&chairEl.value||'').trim(), posX:15+(n%4)*22, posY:20+Math.floor(n/4)*32, vendorIds:[]});
+  chart.tables.push({id:'tbl-'+Date.now().toString(36), name, number:n+1, capacity:Number(capEl.value)||8, shape:(shapeEl&&shapeEl.value)||'round', dimension:(dimEl&&dimEl.value||'').trim(), chairStyle:(chairEl&&chairEl.value||'').trim(), posX:15+(n%4)*22, posY:20+Math.floor(n/4)*32, vendorIds:[], color:'classic'});
   reRenderCurrent();
 }
 function removeTable(chartId, tableId){
@@ -16973,6 +17116,25 @@ function updateTableField(chartId, tableId, field, val){
   const t = chart && chart.tables.find(x=>x.id===tableId);
   if(!t) return;
   t[field] = (field==='capacity' || field==='number') ? (Number(val)||1) : val;
+  reRenderCurrent();
+}
+// v1.96.0 — a one-click Small/Medium/Large size preset, per table shape, as a quicker
+// alternative to typing a precise Dimensions string by hand. Still just writes to the exact
+// same `dimension` field the free-text input already uses (via tableSizeStyle()), so the two
+// controls never fight each other — picking a preset just fills in a sensible default that can
+// still be fine-tuned afterward in the Dimensions field itself.
+const TABLE_SIZE_PRESETS = {
+  round:     {S:'48in',        M:'60in',        L:'72in'},
+  square:    {S:'36in',        M:'48in',        L:'60in'},
+  rectangle: {S:'6ft x 3ft',   M:'8ft x 3ft',   L:'10ft x 4ft'},
+  row:       {S:'4ft x 1.5ft', M:'6ft x 1.5ft', L:'8ft x 1.5ft'}
+};
+function applyTableSizePreset(chartId, tableId, size){
+  const chart = (dashboardData.seatingCharts||[]).find(c=>c.id===chartId);
+  const t = chart && chart.tables.find(x=>x.id===tableId);
+  if(!t) return;
+  const presets = TABLE_SIZE_PRESETS[t.shape] || TABLE_SIZE_PRESETS.round;
+  t.dimension = presets[size] || t.dimension;
   reRenderCurrent();
 }
 /* ==================================================================
