@@ -570,6 +570,16 @@
   .decision-decided-toggle{font-size:12px; font-weight:600; color:var(--charcoal-faint); cursor:pointer; margin-top:10px; display:inline-block;}
   .decision-decided-toggle:hover{color:var(--charcoal-soft);}
   .decision-reopen{font-size:11.5px; font-weight:700; color:var(--green); cursor:pointer; flex-shrink:0;}
+  /* ---- v1.94.0 — a Decision can link to a specific event, vendor booking, and/or guest
+     household (Operations View cluster, part 3 of 4). ---- */
+  .decision-link-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;}
+  .decision-link-chip{font-size:10.5px; font-weight:600; background:var(--ivory-deep); border:1px solid var(--line-soft); border-radius:999px; padding:2px 8px 2px 9px; color:var(--charcoal-soft); cursor:pointer; display:inline-flex; align-items:center; gap:5px;}
+  .decision-link-chip:hover{border-color:var(--champagne);}
+  .decision-link-chip a{color:var(--charcoal-faint); font-weight:700; cursor:pointer;}
+  .decision-link-toggle{font-size:11.5px; font-weight:700; color:var(--charcoal-faint); cursor:pointer; white-space:nowrap;}
+  .decision-link-toggle:hover{color:var(--green);}
+  .decision-link-editor{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; padding:9px 10px; background:var(--ivory-deep); border-radius:8px;}
+  .decision-link-editor select{border:1px solid var(--line); border-radius:7px; padding:5px 8px; font-size:12px; font-family:inherit; background:var(--paper); color:var(--charcoal); max-width:190px;}
 
   /* ---- Wedding Health strip ---- */
   .health-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:0; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:22px; overflow:hidden;}
@@ -1119,6 +1129,12 @@
   .budget-item-row{display:grid; grid-template-columns:1.6fr 0.8fr 0.8fr 1.2fr 0.6fr; gap:10px; align-items:center; padding:5px 0;}
   .budget-item-name{padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--paper); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:var(--charcoal);}
   .readonly-cell{padding:5px 10px; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12.5px; font-weight:600; color:var(--charcoal); display:flex; align-items:center;}
+  /* v1.93.1 — a small, reusable $ prefix for a money <input>, used first on the Guest Gift
+     Calculator (New Request: tester feedback). Visual only — the input's own value stays a plain
+     number, so nothing downstream that parses it needs to change. */
+  .currency-field{position:relative;}
+  .currency-field .currency-prefix{position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:12.5px; color:var(--charcoal-faint); pointer-events:none;}
+  .currency-field input{padding-left:24px;}
   .bi-meta{display:flex; flex-direction:column; gap:1px; line-height:1.4;}
   .bi-due{font-size:10.5px; font-weight:700; color:var(--amber);}
   /* Wedding Plan task rows: title stacked above its metadata, with the metadata laid out as
@@ -2506,6 +2522,36 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.94.0', date:'2026-12-18',
+    title:'A Decision can now link to a specific event, vendor, or guest — Operations View, part 3 of 4',
+    items:[
+      'The third of the four Planner Operations View pieces scoped with Natasha before v1.92.0 — see that release for the full scoping conversation. Natasha\'s confirmed answers for this piece: a linked decision should show up on the event\'s own page, the vendor\'s own booking detail, AND the guest/household\'s own detail — not just tucked away in one spot; a single decision can link to more than one of those at once (e.g. "Photographer" linked to both the Reception event and the Photography vendor booking); and her existing decisions got the obvious links backfilled rather than starting blank.',
+      'Every decision on Home\'s Decisions card can now optionally link to one event, one vendor booking, and/or one guest/household, via a small "🔗 Link" control on each row. Linked decisions show up as small clickable chips (📅 for an event, 🧾 for a vendor, 👪 for a guest/household) — click one to jump straight to that event, vendor, or household, or click its × to unlink.',
+      'That same linked list now also appears directly on the event\'s own Overview tab ("Decisions for this Event"), inside a vendor booking\'s own Detail view ("Decisions for this Vendor"), and inside a guest/household\'s own detail pop-up ("Decisions for this Guest/Household") — each with its own quick-add row that automatically links anything added there back to that same event/vendor/household. There\'s only ever one real Decisions list; these are just more doors into it.',
+      'Sample data backfilled with the obvious real links: "Photographer" now links to the Reception event and the still-shortlisted Hendrick & Hale Studio booking (fittingly, since it\'s still an open decision); "Reception Menu" links to the Reception event and the already-booked Catering vendor; "First Dance Song" links to the Reception event only; "Wedding Colours" (a whole-wedding decision, already decided) is left unlinked, since there\'s no single obvious event or vendor it belongs to.',
+      'Still open from this same cluster: a Master Timeline spanning the whole wedding week, proposed to live in Wedding Playbook.'
+    ]
+  },
+  {
+    version:'1.93.1', date:'2026-12-02',
+    title:'A small patch of fixes from a tester\'s first real pass',
+    items:[
+      'Real bug, fixed: My Vendor Team\'s Role/Vendor column and the Message History log\'s label line were both silently losing their line break — a role like "Main Estate & Reception Venue" and the vendor name right after it ("Kurtz Orchard - Gracewood Estate") were running together with no space between them. Cause: the cell\'s flex layout was treating the line-break as just another item in a row instead of an actual line break — fixed in both places it happened.',
+      'Vendor contact phone numbers now auto-format to (416) 555-0134 the moment you save them, instead of staying as whatever raw digits were typed — matches how Evera\'s own sample data already looks everywhere a phone number shows up (My Vendor Team, the booking detail modal, Decision Centre). Anything that isn\'t a clean 10-digit North American number — an extension, an international number — is left exactly as typed, not forced into a format that would mangle it.',
+      'Guest Gift Calculator: both dollar fields now show a $ in front of the number, and the "Count Against" dropdown — whose own text was getting cut off mid-word (e.g. "...0 familie") because it was crammed into one of three equal columns — now gets the full width of its own row to show completely.',
+      'Thanks to an early tester\'s first real pass at the app for catching all of these.'
+    ]
+  },
+  {
+    version:'1.93.0', date:'2026-12-02',
+    title:'Visible ownership on vendor bookings — Operations View, part 2 of 4',
+    items:[
+      'Every vendor booking can now have a "Who\'s Chasing This" owner, set from its Detail view — a partner, Shared (both of you), a wedding party member, or a collaborator (a linked planner, most often) — reusing the exact same assignee pool tasks already use, rather than a second, separate list that could drift out of sync with it. Shows as a small "👤 Name" badge right under the contact name in My Vendor Team.',
+      'Nothing required — a booking with no owner set shows nothing new at all, exactly as before.',
+      'This is part 2 of 4 from the same "Planner Operations View" cluster the new Events Table view (v1.92.0) came from. Letting a Decision attach to a specific event, vendor, or guest, and a Master Timeline spanning the whole wedding week, are still queued up next.'
+    ]
+  },
   {
     version:'1.92.0', date:'2026-11-27',
     title:'A new Operations View for Events — a table alongside the card list',
@@ -4056,11 +4102,18 @@ function defaultDashboardData(){
     ],
     // v1.87.0 — sample Decisions for the demo account: open questions waiting to be settled,
     // distinct from the action-item nextActions above.
+    // v1.94.0 — each decision can now optionally link to a specific event, vendor booking, and/or
+    // guest household. Backfilled the obvious real matches here rather than leaving the sample
+    // data unlinked: Photographer -> the Reception event + the front-runner Photography booking
+    // (still shortlisted, which is exactly why it's an open decision); Reception Menu -> the
+    // Reception event + the already-booked Catering vendor; First Dance Song -> the Reception
+    // event only (nothing to link it to on the vendor side); Wedding Colours is a whole-wedding
+    // decision with no single obvious event or vendor, so it's left unlinked.
     decisions:[
-      {id:'dec-photographer', title:'Photographer', optionsCount:2, dueISO:'2026-12-05', decided:false, decidedAt:null, createdAt:'2026-10-01T00:00:00.000Z'},
-      {id:'dec-menu', title:'Reception Menu', optionsCount:3, dueISO:'2027-01-20', decided:false, decidedAt:null, createdAt:'2026-10-14T00:00:00.000Z'},
-      {id:'dec-firstdance', title:'First Dance Song', optionsCount:0, dueISO:null, decided:false, decidedAt:null, createdAt:'2026-10-20T00:00:00.000Z'},
-      {id:'dec-colors', title:'Wedding Colours', optionsCount:0, dueISO:null, decided:true, decidedAt:'2026-09-05T00:00:00.000Z', createdAt:'2026-08-20T00:00:00.000Z'}
+      {id:'dec-photographer', title:'Photographer', optionsCount:2, dueISO:'2026-12-05', decided:false, decidedAt:null, createdAt:'2026-10-01T00:00:00.000Z', linkedEventId:'ev-reception', linkedVendorBookingId:'vb-photo', linkedGuestHouseholdId:null},
+      {id:'dec-menu', title:'Reception Menu', optionsCount:3, dueISO:'2027-01-20', decided:false, decidedAt:null, createdAt:'2026-10-14T00:00:00.000Z', linkedEventId:'ev-reception', linkedVendorBookingId:'vb-catering', linkedGuestHouseholdId:null},
+      {id:'dec-firstdance', title:'First Dance Song', optionsCount:0, dueISO:null, decided:false, decidedAt:null, createdAt:'2026-10-20T00:00:00.000Z', linkedEventId:'ev-reception', linkedVendorBookingId:null, linkedGuestHouseholdId:null},
+      {id:'dec-colors', title:'Wedding Colours', optionsCount:0, dueISO:null, decided:true, decidedAt:'2026-09-05T00:00:00.000Z', createdAt:'2026-08-20T00:00:00.000Z', linkedEventId:null, linkedVendorBookingId:null, linkedGuestHouseholdId:null}
     ],
     events:[
       {id:'ev-mehndi', name:'Mehndi', date:'Thu, Apr 22', dateISO:'2027-04-22', startTime:'2:00 PM', endTime:'6:00 PM', accessTime:'11:00 AM (florals & henna station setup)', location:'Hendrick Hall', status:'planning', guestCount:120, dressCode:'Bright colours encouraged — no white or black. Comfortable seating attire.', description:'A traditional henna celebration with a live dhol performance, food stations, and henna artists for the wedding party and guests.', specialRituals:'Henna application for the couple and wedding party; dhol performance; dance floor opens once the couple’s henna is complete.', notes:'Traditional henna celebration with a live dhol performance.', vendorCategories:['Mehndi Artist','Florals','Catering']},
@@ -4143,14 +4196,14 @@ function defaultDashboardData(){
       {id:'vr-8', category:'Mehndi Artist', name:'Intricate Ink Henna', location:'Brampton, ON', priceRange:'$', priceEstimate:900, rating:4.6, reviewCount:68, specialty:'Budget-friendly guest henna stations, well suited to a Mehndi guest count as large as yours (120).', website:'intricateinkhenna.example', contactEmail:'book@intricateinkhenna.example', contactPhone:'(905) 555-0104'}
     ],
     vendorBookings:[
-      {id:'vb-venue', category:'Venue', role:'', vendorName:'Elmsley Estate', status:'booked', contactName:'Natasha Deshmukh (Venue Coordinator)', email:'events@elmsleyestate.example', phone:'(416) 555-0134', cost:18000, linkedBudgetItemId:'bi-venue', contractStatus:'signed', notes:'Ceremony lawn + ballroom package. Indoor conservatory is the confirmed rain plan.', eventIds:[], communications:[
+      {id:'vb-venue', category:'Venue', role:'', vendorName:'Elmsley Estate', status:'booked', contactName:'Natasha Deshmukh (Venue Coordinator)', email:'events@elmsleyestate.example', phone:'(416) 555-0134', cost:18000, linkedBudgetItemId:'bi-venue', contractStatus:'signed', assignedTo:'shared', notes:'Ceremony lawn + ballroom package. Indoor conservatory is the confirmed rain plan.', eventIds:[], communications:[
         {id:'comm-venue-1', dateISO:'2026-11-02', type:'contract', direction:'outbound', subject:'Signed venue contract returned', notes:'Countersigned copy sent back with the 50% deposit.'},
         {id:'comm-venue-2', dateISO:'2027-02-10', type:'quote', direction:'inbound', subject:'Final walkthrough & floor plan sign-off', notes:'Coordinator confirmed our floor plan and load-in times.'}
       ]},
       {id:'vb-catering', category:'Catering', role:'', vendorName:'Elmsley Estate (in-house)', status:'booked', contactName:'Natasha Deshmukh', email:'events@elmsleyestate.example', phone:'(416) 555-0134', cost:24000, linkedBudgetItemId:'bi-catering', contractStatus:'signed', notes:'Plated dinner + passed hors d’oeuvres during cocktail hour, plus the Nikkah\'s sweets & tea reception.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
         {id:'comm-cat-1', dateISO:'2026-12-01', type:'quote', direction:'inbound', subject:'Final headcount & menu quote', notes:'Quote locked at 150 guests, plated dinner + bar package.'}
       ]},
-      {id:'vb-photo', category:'Photography', role:'', vendorName:'Hendrick & Hale Studio', status:'shortlisted', contactName:'Priya Hendrick', email:'priya@hendrickhale.example', phone:'(416) 555-0163', website:'hendrickhale.example', cost:7800, linkedBudgetItemId:'bi-photo', contractStatus:'sent', notes:'8 hours coverage, 2 shooters, same-day preview gallery. Contract sent, waiting on their signature.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
+      {id:'vb-photo', category:'Photography', role:'', vendorName:'Hendrick & Hale Studio', status:'shortlisted', contactName:'Priya Hendrick', email:'priya@hendrickhale.example', phone:'(416) 555-0163', website:'hendrickhale.example', cost:7800, linkedBudgetItemId:'bi-photo', contractStatus:'sent', assignedTo:'partner-1', notes:'8 hours coverage, 2 shooters, same-day preview gallery. Contract sent, waiting on their signature.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
         {id:'comm-photo-1', dateISO:'2026-09-15', type:'quote', direction:'inbound', subject:'Package quote received', notes:'8-hour package with 2 shooters, within budget.'}
       ]},
       {id:'vb-photo-2', category:'Photography', role:'', vendorName:'Maple Lane Photography Co.', status:'shortlisted', contactName:'Dev Okonkwo', email:'dev@maplelanephoto.example', phone:'(647) 555-0188', website:'maplelanephoto.example', cost:8400, linkedBudgetItemId:null, contractStatus:'not-started', notes:'10 hours coverage, 1 shooter + 1 second-shooter add-on, film-style editing. Loved the portfolio but a touch over what Hendrick & Hale quoted.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
@@ -4168,7 +4221,7 @@ function defaultDashboardData(){
         {id:'comm-hmu2-2', dateISO:'2026-11-20', type:'contract', direction:'outbound', subject:'Contract sent for signature', notes:''}
       ]},
       {id:'vb-transport-welcome', category:'Transportation', role:'Rehearsal Dinner shuttle', vendorName:'City Shuttle Co.', status:'booked', contactName:'Dispatch', email:'dispatch@cityshuttle.example', phone:'(416) 555-0110', cost:450, linkedBudgetItemId:null, contractStatus:'signed', notes:'Round-trip shuttle from The Camden Toronto to The Ivy Room, one night only.', eventIds:['ev-rehearsal'], communications:[]},
-      {id:'vb-transport-weddingday', category:'Transportation', role:'Wedding Day limo & guest shuttle', vendorName:'Elmsley Livery', status:'shortlisted', contactName:'Marco', email:'bookings@elmsleylivery.example', phone:'(905) 555-0166', cost:1100, linkedBudgetItemId:null, contractStatus:'not-started', notes:'A different company from the Rehearsal Dinner shuttle — covers the couple’s limo plus a guest shuttle loop for the Nikkah, Church Ceremony and Reception.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
+      {id:'vb-transport-weddingday', category:'Transportation', role:'Wedding Day limo & guest shuttle', vendorName:'Elmsley Livery', status:'shortlisted', contactName:'Marco', email:'bookings@elmsleylivery.example', phone:'(905) 555-0166', cost:1100, linkedBudgetItemId:null, contractStatus:'not-started', assignedTo:'partner-2', notes:'A different company from the Rehearsal Dinner shuttle — covers the couple’s limo plus a guest shuttle loop for the Nikkah, Church Ceremony and Reception.', eventIds:['ev-nikkah','ev-church','ev-reception'], communications:[
         {id:'comm-transport-1', dateISO:'2026-12-12', type:'quote', direction:'inbound', subject:'Quote received for limo + 2 shuttle runs', notes:''}
       ]}
     ],
@@ -6277,6 +6330,12 @@ function normalizeDashboardData(d){
     if(!Array.isArray(vb.communications)) vb.communications = [];
     if(vb.declineReason===undefined) vb.declineReason = '';
     if(vb.declineReasonOther===undefined) vb.declineReasonOther = '';
+    // v1.93.0 — Operations View part 2 of 4 (New Request #69 cluster F): visible ownership on
+    // vendor confirmations, reusing the exact same assignee pool tasks already use
+    // (taskAssigneeOptions/taggablePeople — a partner, Shared, a wedding party member, or a
+    // collaborator, which already covers "a linked planner has taken this on" with no new
+    // concept needed). Nullable, backfilled here so an older saved record never breaks.
+    if(vb.assignedTo===undefined) vb.assignedTo = null;
   });
   if(!Array.isArray(d.budgetBreakdown)) d.budgetBreakdown = [];
   d.budgetBreakdown.forEach(cat=> (cat.items||[]).forEach(it=>{ if(it.notes===undefined) it.notes = ''; }));
@@ -6300,6 +6359,16 @@ function normalizeDashboardData(d){
   // concept, separate from Tasks — open questions the couple needs to settle (How many entree
   // options? Who sings during the ceremony?) rather than action items with a single doer.
   if(!Array.isArray(d.decisions)) d.decisions = [];
+  // v1.94.0 — a decision can now optionally link to a specific event, vendor booking, and/or
+  // guest household. Backfill every pre-existing saved decision (from before this release) with
+  // the three new fields defaulted to null, so an old record's missing field is never mistaken
+  // for "linked to nothing" vs. simply "doesn't have this field yet" — both render identically,
+  // but this keeps the data shape consistent for anything that checks the field directly.
+  d.decisions.forEach(dec=>{
+    if(dec.linkedEventId===undefined) dec.linkedEventId = null;
+    if(dec.linkedVendorBookingId===undefined) dec.linkedVendorBookingId = null;
+    if(dec.linkedGuestHouseholdId===undefined) dec.linkedGuestHouseholdId = null;
+  });
   d.guestHouseholds.forEach(h=>{
     if(!Array.isArray(h.categories)) h.categories = [];
     if(h.tier===undefined || !d.guestTiers.some(t=>t.key===h.tier)) h.tier = d.guestTiers[0].key;
@@ -7398,7 +7467,17 @@ function homeLiveRecommendedAction(d){
 // card on Home with its own vocabulary: options being weighed, a target decide-by date, and a
 // "Mark decided" action instead of a checkbox. Natasha's scoping explicitly ruled out folding
 // this into Tasks' existing "Waiting On" status.
+// v1.94.0 — Operations View cluster, part 3 of 4: a decision can now also optionally link to a
+// specific event, vendor booking, and/or guest household (all three at once, if it genuinely
+// applies to all three — scoped with Natasha as "multiple targets allowed" rather than one). A
+// linked decision shows up not just on Home, but also on that event's own Overview tab, that
+// vendor's own Booking Detail, and that household's own detail modal — each with the exact same
+// row (and the exact same Mark decided/Reopen/Remove/Link actions), via the shared
+// renderDecisionRow()/renderLinkedDecisionsCard() below, so there's only ever one real list of
+// decisions, just surfaced in more places.
 let decisionsDecidedListOpen = false;
+let decisionLinkEditOpenId = null; // which single decision's inline link editor is expanded, if any
+const DECISION_CONTEXT_PRESETS = {}; // contextKey -> {linkedEventId?, linkedVendorBookingId?, linkedGuestHouseholdId?} — populated by renderLinkedDecisionsCard() at render time, read by addDecision() when its "+ Add" button is actually clicked
 function decisionStatusSort(list){
   return [...list].sort((a,b)=>{
     if(a.dueISO && b.dueISO) return a.dueISO.localeCompare(b.dueISO);
@@ -7418,6 +7497,112 @@ function decisionDueChip(dueISO){
   const label = days<0 ? `${pluralize(Math.abs(days),'day')} past target` : days===0 ? 'Due today' : `By ${fmtShortDateLabel(dueISO)}`;
   return `<span class="decision-chip ${urgent?'decision-chip-warn':'decision-chip-faint'}">${escapeHtml(label)}</span>`;
 }
+// v1.94.0 — which decisions link to a given event/vendor booking/guest household. Pass whichever
+// of the three keys are relevant; a decision matches if it links to ANY of the ones passed.
+function decisionsLinkedTo(filter){
+  const all = dashboardData.decisions||[];
+  return all.filter(dec=>
+    (filter.eventId && dec.linkedEventId===filter.eventId) ||
+    (filter.vendorBookingId && dec.linkedVendorBookingId===filter.vendorBookingId) ||
+    (filter.householdId && dec.linkedGuestHouseholdId===filter.householdId)
+  );
+}
+function renderDecisionLinkChips(dec){
+  const d = dashboardData;
+  const chips = [];
+  if(dec.linkedEventId){
+    const ev = (d.events||[]).find(e=>e.id===dec.linkedEventId);
+    if(ev) chips.push(`<span class="decision-link-chip" onclick="jumpToDecisionLink('event','${escapeJsAttr(dec.linkedEventId)}')">📅 ${escapeHtml(ev.name)}<a onclick="event.stopPropagation(); unlinkDecision('${escapeJsAttr(dec.id)}','linkedEventId');">×</a></span>`);
+  }
+  if(dec.linkedVendorBookingId){
+    const vb = (d.vendorBookings||[]).find(v=>v.id===dec.linkedVendorBookingId);
+    if(vb) chips.push(`<span class="decision-link-chip" onclick="jumpToDecisionLink('vendor','${escapeJsAttr(dec.linkedVendorBookingId)}')">🧾 ${escapeHtml(vb.vendorName||vb.category)}<a onclick="event.stopPropagation(); unlinkDecision('${escapeJsAttr(dec.id)}','linkedVendorBookingId');">×</a></span>`);
+  }
+  if(dec.linkedGuestHouseholdId){
+    const h = (d.guestHouseholds||[]).find(x=>x.id===dec.linkedGuestHouseholdId);
+    if(h) chips.push(`<span class="decision-link-chip" onclick="jumpToDecisionLink('household','${escapeJsAttr(dec.linkedGuestHouseholdId)}')">👪 ${escapeHtml(h.label)}<a onclick="event.stopPropagation(); unlinkDecision('${escapeJsAttr(dec.id)}','linkedGuestHouseholdId');">×</a></span>`);
+  }
+  return chips.length ? `<div class="decision-link-row">${chips.join('')}</div>` : '';
+}
+function renderDecisionLinkEditor(dec){
+  if(decisionLinkEditOpenId !== dec.id) return '';
+  const d = dashboardData;
+  return `
+    <div class="decision-link-editor">
+      <select onchange="setDecisionLink('${escapeJsAttr(dec.id)}','linkedEventId',this.value)">
+        <option value="">+ Link an event…</option>
+        ${(d.events||[]).map(e=>`<option value="${e.id}" ${dec.linkedEventId===e.id?'selected':''}>${escapeHtml(e.name)}</option>`).join('')}
+      </select>
+      <select onchange="setDecisionLink('${escapeJsAttr(dec.id)}','linkedVendorBookingId',this.value)">
+        <option value="">+ Link a vendor…</option>
+        ${(d.vendorBookings||[]).map(vb=>`<option value="${vb.id}" ${dec.linkedVendorBookingId===vb.id?'selected':''}>${escapeHtml(vb.category)}${vb.vendorName?` — ${escapeHtml(vb.vendorName)}`:''}</option>`).join('')}
+      </select>
+      <select onchange="setDecisionLink('${escapeJsAttr(dec.id)}','linkedGuestHouseholdId',this.value)">
+        <option value="">+ Link a guest/household…</option>
+        ${(d.guestHouseholds||[]).map(h=>`<option value="${h.id}" ${dec.linkedGuestHouseholdId===h.id?'selected':''}>${escapeHtml(h.label)}</option>`).join('')}
+      </select>
+      <span class="decision-link-toggle" onclick="toggleDecisionLinkEditor('${escapeJsAttr(dec.id)}')">Done</span>
+    </div>
+  `;
+}
+function jumpToDecisionLink(kind, id){
+  closeVendorBookingDetail();
+  closeHouseholdDetail();
+  if(kind==='event'){ renderRoute('events'); setTimeout(()=>openEventDetail(id),0); }
+  else if(kind==='vendor'){ renderRoute('vendors'); setTimeout(()=>openVendorBookingDetail(id),0); }
+  else if(kind==='household'){ renderRoute('guests'); setTimeout(()=>openHouseholdDetail(id),0); }
+}
+function refreshDecisionSurfaces(){
+  // A decision can be visible on Home, on an event's Overview tab, inside the Vendor Booking
+  // Detail modal, and inside the Household Detail modal, all at once — this refreshes whichever
+  // of those actually happen to be open right now, rather than guessing which one triggered the
+  // change. Each of the three is already a safe no-op when its own surface isn't currently open.
+  reRenderCurrent();
+  refreshVendorBookingDetail();
+  refreshHouseholdDetail();
+}
+function refreshAfterDecisionChange(){
+  refreshDecisionSurfaces();
+  persistWeddingRecord();
+}
+function toggleDecisionLinkEditor(id){
+  decisionLinkEditOpenId = (decisionLinkEditOpenId===id) ? null : id;
+  refreshDecisionSurfaces();
+}
+function setDecisionLink(id, field, value){
+  const dec = (dashboardData.decisions||[]).find(x=>x.id===id);
+  if(!dec) return;
+  dec[field] = value || null;
+  refreshAfterDecisionChange();
+}
+function unlinkDecision(id, field){
+  const dec = (dashboardData.decisions||[]).find(x=>x.id===id);
+  if(!dec) return;
+  dec[field] = null;
+  refreshAfterDecisionChange();
+}
+function renderDecisionRow(dec){
+  const decided = !!dec.decided;
+  return `
+    <div class="decision-row ${decided?'decision-row-decided':''}" data-id="${escapeAttr(dec.id)}">
+      <div class="decision-main">
+        <div class="decision-title">${escapeHtml(dec.title)}</div>
+        ${!decided ? `<div class="decision-meta">
+          ${dec.optionsCount ? `<span class="decision-chip decision-chip-faint">${pluralize(dec.optionsCount,'option')} in play</span>` : ''}
+          ${decisionDueChip(dec.dueISO)}
+        </div>` : ''}
+        ${renderDecisionLinkChips(dec)}
+        ${renderDecisionLinkEditor(dec)}
+      </div>
+      <div class="decision-actions">
+        <span class="decision-link-toggle" onclick="toggleDecisionLinkEditor('${escapeJsAttr(dec.id)}')">🔗 Link</span>
+        ${decided
+          ? `<span class="decision-reopen" onclick="reopenDecision('${escapeJsAttr(dec.id)}')">Reopen</span>`
+          : `<span class="decision-mark-done" onclick="markDecisionDecided('${escapeJsAttr(dec.id)}')">Mark decided</span><span class="decision-remove" onclick="removeDecision('${escapeJsAttr(dec.id)}')">Remove</span>`}
+      </div>
+    </div>
+  `;
+}
 function renderDecisionsCard(){
   const all = dashboardData.decisions||[];
   const open = decisionStatusSort(all.filter(dec=>!dec.decided));
@@ -7425,20 +7610,7 @@ function renderDecisionsCard(){
   return `
     <div class="decisions-card">
       <div class="card-head"><h4>Decisions</h4></div>
-      ${open.length ? open.map(dec=>`
-        <div class="decision-row" data-id="${escapeAttr(dec.id)}">
-          <div class="decision-main">
-            <div class="decision-title">${escapeHtml(dec.title)}</div>
-            <div class="decision-meta">
-              ${dec.optionsCount ? `<span class="decision-chip decision-chip-faint">${pluralize(dec.optionsCount,'option')} in play</span>` : ''}
-              ${decisionDueChip(dec.dueISO)}
-            </div>
-          </div>
-          <div class="decision-actions">
-            <span class="decision-mark-done" onclick="markDecisionDecided('${escapeAttr(dec.id)}')">Mark decided</span>
-            <span class="decision-remove" onclick="removeDecision('${escapeAttr(dec.id)}')">Remove</span>
-          </div>
-        </div>`).join('') : `<div class="decision-empty-note">No open decisions right now — add one below as soon as something comes up.</div>`}
+      ${open.length ? open.map(dec=>renderDecisionRow(dec)).join('') : `<div class="decision-empty-note">No open decisions right now — add one below as soon as something comes up.</div>`}
       <div class="decision-add-row">
         <input type="text" class="decision-add-title" id="decisionAddTitle" placeholder="A decision to make (e.g. Reception menu)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDecision(); }">
         <input type="number" min="0" class="decision-add-options" id="decisionAddOptions" placeholder="Options">
@@ -7447,62 +7619,82 @@ function renderDecisionsCard(){
       </div>
       ${decidedList.length ? `
       <div class="decision-decided-toggle" onclick="toggleDecisionsDecidedList()">${decisionsDecidedListOpen?'▾':'▸'} ${pluralize(decidedList.length,'decision','decisions')} already made</div>
-      ${decisionsDecidedListOpen ? decidedList.map(dec=>`
-        <div class="decision-row decision-row-decided" data-id="${escapeAttr(dec.id)}">
-          <div class="decision-main"><div class="decision-title">${escapeHtml(dec.title)}</div></div>
-          <span class="decision-reopen" onclick="reopenDecision('${escapeAttr(dec.id)}')">Reopen</span>
-        </div>`).join('') : ''}` : ''}
+      ${decisionsDecidedListOpen ? decidedList.map(dec=>renderDecisionRow(dec)).join('') : ''}` : ''}
     </div>
   `;
 }
-function addDecision(){
-  const titleEl = document.getElementById('decisionAddTitle');
-  const optsEl = document.getElementById('decisionAddOptions');
-  const dueEl = document.getElementById('decisionAddDue');
+// v1.94.0 — the same Decisions list, filtered down to whatever links to one specific event,
+// vendor booking, or guest household, for embedding inside that thing's own detail view.
+// contextKey must be unique per call site (e.g. 'event-ev-reception') since it doubles as the DOM
+// id suffix for this card's own "+ Add" row, so two of these can be on screen without colliding.
+function renderLinkedDecisionsCard(contextKey, filter, presetLinks, title){
+  DECISION_CONTEXT_PRESETS[contextKey] = presetLinks;
+  const matches = decisionsLinkedTo(filter);
+  const open = decisionStatusSort(matches.filter(dec=>!dec.decided));
+  const decided = matches.filter(dec=>dec.decided).sort((a,b)=>(b.decidedAt||'').localeCompare(a.decidedAt||''));
+  return `
+    <div class="card" style="margin-top:18px;">
+      <div class="card-head"><h4>${escapeHtml(title)}</h4></div>
+      ${open.map(dec=>renderDecisionRow(dec)).join('')}
+      ${decided.map(dec=>renderDecisionRow(dec)).join('')}
+      ${(!open.length && !decided.length) ? `<div class="decision-empty-note">No decisions linked here yet — add one below.</div>` : ''}
+      <div class="decision-add-row">
+        <input type="text" class="decision-add-title" id="decisionAddTitle__${contextKey}" placeholder="A decision linked here…" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDecision('${contextKey}'); }">
+        <input type="number" min="0" class="decision-add-options" id="decisionAddOptions__${contextKey}" placeholder="Options">
+        <input type="date" class="decision-add-due" id="decisionAddDue__${contextKey}" title="Decide by (optional)">
+        <button type="button" class="btn-ghost" onclick="addDecision('${contextKey}')">+ Add</button>
+      </div>
+    </div>
+  `;
+}
+function addDecision(contextKey){
+  const suffix = contextKey ? '__'+contextKey : '';
+  const titleEl = document.getElementById('decisionAddTitle'+suffix);
+  const optsEl = document.getElementById('decisionAddOptions'+suffix);
+  const dueEl = document.getElementById('decisionAddDue'+suffix);
   const title = ((titleEl && titleEl.value) || '').trim();
   if(!title) return;
   const optionsCount = (optsEl && optsEl.value) ? Math.max(0, parseInt(optsEl.value,10)||0) : 0;
   const dueISO = (dueEl && dueEl.value) ? dueEl.value : null;
+  const preset = (contextKey && DECISION_CONTEXT_PRESETS[contextKey]) || {};
   if(!Array.isArray(dashboardData.decisions)) dashboardData.decisions = [];
   dashboardData.decisions.push({
     id: 'dec'+Date.now().toString(36)+Math.floor(Math.random()*1000),
-    title, optionsCount, dueISO, decided:false, decidedAt:null, createdAt:new Date().toISOString()
+    title, optionsCount, dueISO, decided:false, decidedAt:null, createdAt:new Date().toISOString(),
+    linkedEventId: preset.linkedEventId || null,
+    linkedVendorBookingId: preset.linkedVendorBookingId || null,
+    linkedGuestHouseholdId: preset.linkedGuestHouseholdId || null
   });
-  reRenderCurrent();
-  persistWeddingRecord();
+  refreshAfterDecisionChange();
 }
 function markDecisionDecided(id){
   const dec = (dashboardData.decisions||[]).find(x=>x.id===id);
   if(!dec) return;
   dec.decided = true;
   dec.decidedAt = new Date().toISOString();
-  reRenderCurrent();
-  persistWeddingRecord();
+  refreshAfterDecisionChange();
 }
 function reopenDecision(id){
   const dec = (dashboardData.decisions||[]).find(x=>x.id===id);
   if(!dec) return;
   dec.decided = false;
   dec.decidedAt = null;
-  reRenderCurrent();
-  persistWeddingRecord();
+  refreshAfterDecisionChange();
 }
 function removeDecision(id){
   const list = dashboardData.decisions||[];
   const idx = list.findIndex(x=>x.id===id);
   if(idx<0) return;
   const removed = list.splice(idx,1)[0];
-  reRenderCurrent();
-  persistWeddingRecord();
+  refreshAfterDecisionChange();
   showUndoToast(`"${removed.title}" removed.`, () => {
     dashboardData.decisions.splice(idx,0,removed);
-    reRenderCurrent();
-    persistWeddingRecord();
+    refreshAfterDecisionChange();
   });
 }
 function toggleDecisionsDecidedList(){
   decisionsDecidedListOpen = !decisionsDecidedListOpen;
-  reRenderCurrent();
+  refreshDecisionSurfaces();
 }
 function renderHome(){
   const d = dashboardData;
@@ -9723,6 +9915,14 @@ function taskAssigneeOptions(){
     return [...people.slice(0,2), {id:'shared', name:'Shared (both of you)', type:'Couple'}, ...people.slice(2)];
   }
   return people;
+}
+// v1.93.0 — Operations View part 2 of 4: the vendor-booking equivalent of taskAssigneeLabel,
+// reusing the exact same assignee pool/resolution logic rather than a second lookup table, so a
+// name change (or a collaborator being removed) can never drift out of sync between the two.
+function vendorAssigneeLabel(vb){
+  if(!vb.assignedTo) return null;
+  const p = taskAssigneeOptions().find(x=>x.id===vb.assignedTo);
+  return p ? p.name : null;
 }
 function taskAssigneeLabel(t){
   if(!t.assignedTo) return null;
@@ -12200,6 +12400,21 @@ function linkedBudgetItemForBooking(vb){
   }
   return null;
 }
+// v1.93.1 — auto-formats a vendor contact phone number to (XXX) XXX-XXXX the moment it's saved, so
+// typing raw digits ("4165550134") reads the same as Evera's own sample data everywhere it's shown
+// (My Vendor Team, the booking detail modal, Decision Centre candidate cards). Deliberately narrow:
+// only touches a clean 10-digit (or 11-digit with a leading "1" country code) North American number —
+// anything else (an extension like "x2", a +country-code international number, or input that's
+// already punctuated some other way) is left exactly as typed rather than risk mangling it. This is
+// separate from a guest household's own phone field, which real Twilio SMS sending depends on
+// keeping in its own country-code format — see that field's own help text in Guests.
+function formatPhoneAuto(raw){
+  const val = (raw||'').trim();
+  const digits = val.replace(/\D/g,'');
+  if(digits.length===10) return `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
+  if(digits.length===11 && digits[0]==='1') return `(${digits.slice(1,4)}) ${digits.slice(4,7)}-${digits.slice(7)}`;
+  return val;
+}
 function normalizeWebsiteUrl(url){
   const trimmed = (url||'').trim();
   if(!trimmed) return '';
@@ -12769,8 +12984,8 @@ function renderVendorTeamSection(){
               const declineLabel = vendorBookingDeclineLabel(vb);
               return `
               <div class="budget-item-row budget-item-row-clean" style="grid-template-columns:1.5fr 1.1fr 0.8fr 0.9fr 0.8fr 0.4fr; ${vb.status==='declined'?'opacity:0.6;':''}" onclick="openVendorBookingDetail('${vb.id}')">
-                <span class="readonly-cell">${vb.role ? `<strong>${escapeHtml(vb.role)}</strong><br><span class="d-sub">${escapeHtml(vb.vendorName||'—')}</span>` : escapeHtml(vb.vendorName||'—')}${declineLabel ? `<br><span class="d-sub" style="color:var(--terracotta);">Declined — ${escapeHtml(declineLabel)}</span>` : ''}</span>
-                <span class="d-sub">${escapeHtml(vb.contactName||'—')}</span>
+                <span class="readonly-cell" style="display:block;">${vb.role ? `<strong>${escapeHtml(vb.role)}</strong><br><span class="d-sub">${escapeHtml(vb.vendorName||'—')}</span>` : escapeHtml(vb.vendorName||'—')}${declineLabel ? `<br><span class="d-sub" style="color:var(--terracotta);">Declined — ${escapeHtml(declineLabel)}</span>` : ''}</span>
+                <span class="d-sub">${escapeHtml(vb.contactName||'—')}${vendorAssigneeLabel(vb) ? `<br><span style="font-size:11px;">👤 ${escapeHtml(vendorAssigneeLabel(vb))}</span>` : ''}</span>
                 <span>${statusPill(vb.status)}</span>
                 <span class="d-sub" style="text-transform:capitalize;">${vb.contractStatus.replace('-',' ')}</span>
                 <span class="d-sub">${vb.cost?fmtMoney(vb.cost):'—'}</span>
@@ -12820,7 +13035,7 @@ function removeVendorBooking(id){
 function updateVendorBookingField(id, field, val){
   const vb = (dashboardData.vendorBookings||[]).find(v=>v.id===id);
   if(!vb) return;
-  vb[field] = (field==='cost') ? (Number(val)||0) : (val===''&&field==='linkedBudgetItemId' ? null : val);
+  vb[field] = (field==='cost') ? (Number(val)||0) : (field==='phone') ? formatPhoneAuto(val) : (val===''&&field==='linkedBudgetItemId' ? null : val);
   document.getElementById('content').innerHTML = renderVendorsModule();
   refreshVendorBookingDetail();
 }
@@ -12914,6 +13129,12 @@ function renderVendorBookingDetailModal(id){
             <option value="signed" ${vb.contractStatus==='signed'?'selected':''}>Signed</option>
           </select>
         </div>
+        <div class="field-cell"><label>Who's Chasing This</label>
+          <select onchange="updateVendorBookingField('${vb.id}','assignedTo',this.value||null)">
+            <option value="">Unassigned</option>
+            ${taskAssigneeOptions().map(p=>`<option value="${p.id}" ${vb.assignedTo===p.id?'selected':''}>${escapeHtml(p.name)}</option>`).join('')}
+          </select>
+        </div>
         <div class="field-cell"><label>Linked Budget Line Item</label>
           <select onchange="updateVendorBookingField('${vb.id}','linkedBudgetItemId',this.value)">
             <option value="">— Not linked —</option>
@@ -12930,6 +13151,7 @@ function renderVendorBookingDetailModal(id){
           ${d.events.filter(e=>!(vb.eventIds||[]).includes(e.id)).map(e=>`<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('')}
         </select>
       </div>
+      ${renderLinkedDecisionsCard('vendor-'+vb.id, {vendorBookingId:vb.id}, {linkedVendorBookingId:vb.id}, 'Decisions for this Vendor')}
       <div class="field-cell" style="margin-top:14px;"><label>Notes</label>${renderRichNotesEditor('vendorNotes:'+vb.id, vb.notes)}</div>
       <div class="detail-section" style="margin-top:18px;">
         <div class="detail-section-head"><h4 style="margin:0;">Communications</h4><span class="d-sub">Quotes, feedback, and contract messages — all in one place</span></div>
@@ -18061,6 +18283,7 @@ function renderHouseholdDetailModal(householdId){
       ${renderHouseholdEventRsvpSection(h)}
       ${renderHouseholdMealSelections(h)}
       ${renderHouseholdSurveySection(h)}
+      ${renderLinkedDecisionsCard('household-'+h.id, {householdId:h.id}, {linkedGuestHouseholdId:h.id}, 'Decisions for this Guest/Household')}
       <a href="#" class="danger-link" style="display:inline-block;margin-top:18px;" onclick="removeHousehold('${h.id}'); return false;">Remove this family</a>
     </div>
   `;
@@ -19153,7 +19376,7 @@ function renderMessageHistoryCard(){
         ${log.map(x=>`
           <div class="budget-item-row" style="grid-template-columns:0.3fr 1.5fr 1.7fr 0.9fr; align-items:center; ${x.openable?'cursor:pointer;':''}" ${x.openable?`onclick="openMessageDetail('${x.id}')"`:''}>
             <span>${x.icon}</span>
-            <span class="readonly-cell"${x.labelTitle?` title="${escapeAttr(x.labelTitle)}"`:''}>${escapeHtml(x.label)}<br><span class="d-sub">${escapeHtml(x.sub)}</span>${x.canRetry ? `<br><button type="button" class="ch-link" style="background:none;border:none;padding:0;cursor:pointer;font-size:11.5px;font-weight:700;" ${x.retrying?'disabled':''} onclick="event.stopPropagation(); retryFailedSend('${x.id}')">${x.retrying ? 'Retrying…' : '↻ Retry failed'}</button>` : ''}</span>
+            <span class="readonly-cell" style="display:block;"${x.labelTitle?` title="${escapeAttr(x.labelTitle)}"`:''}>${escapeHtml(x.label)}<br><span class="d-sub">${escapeHtml(x.sub)}</span>${x.canRetry ? `<br><button type="button" class="ch-link" style="background:none;border:none;padding:0;cursor:pointer;font-size:11.5px;font-weight:700;" ${x.retrying?'disabled':''} onclick="event.stopPropagation(); retryFailedSend('${x.id}')">${x.retrying ? 'Retrying…' : '↻ Retry failed'}</button>` : ''}</span>
             <span class="d-sub">${escapeHtml((x.preview||'').slice(0,90))}${(x.preview||'').length>90?'…':''}</span>
             <span class="d-sub">${new Date(x.at).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</span>
           </div>
@@ -20305,6 +20528,7 @@ function renderEventOverviewTab(e){
           <span class="attention-cta" onclick="switchEventDetailTab('${s.tab}')">Open →</span>
         </div>`).join('') : `<p class="d-sub" style="margin:0;">Nothing outstanding — this event is fully set up.</p>`}
     </div>
+    ${renderLinkedDecisionsCard('event-'+e.id, {eventId:e.id}, {linkedEventId:e.id}, 'Decisions for this Event')}
   `;
 }
 function renderEventVendorsTab(e){
@@ -22916,13 +23140,16 @@ function renderGuestGiftCalculator(){
       <div class="field-grid">
         <div class="field-cell">
           <label>Assumed Gift — Per Person</label>
-          <input type="number" min="0" class="budget-input" value="${gc.perPerson||0}" onchange="updateGiftCalcField('perPerson', this.value)">
+          <div class="currency-field"><span class="currency-prefix">$</span><input type="number" min="0" class="budget-input" value="${gc.perPerson||0}" onchange="updateGiftCalcField('perPerson', this.value)"></div>
         </div>
         <div class="field-cell">
           <label>Assumed Gift — Per Family / Household</label>
-          <input type="number" min="0" class="budget-input" value="${gc.perFamily||0}" onchange="updateGiftCalcField('perFamily', this.value)">
+          <div class="currency-field"><span class="currency-prefix">$</span><input type="number" min="0" class="budget-input" value="${gc.perFamily||0}" onchange="updateGiftCalcField('perFamily', this.value)"></div>
         </div>
-        <div class="field-cell">
+        <!-- v1.93.1 — spans the full card width on its own row (was cramped into 1 of 3 equal
+             columns, which clipped the option text mid-word, e.g. "...0 familie" — see tester
+             feedback screenshot). -->
+        <div class="field-cell" style="grid-column:1 / -1;">
           <label>Count Against</label>
           <select class="select-field-sm" onchange="updateGiftCalcField('basis', this.value)">
             <option value="added" ${gc.basis==='added'?'selected':''}>All guests added so far (${stats.totalIndividuals} people, ${stats.households} families)</option>
