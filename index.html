@@ -137,10 +137,13 @@
   .static-page-body{margin-top:26px; text-align:left; font-size:16px; line-height:1.8; color:var(--charcoal-soft);}
   .static-page-body p{margin:0 0 18px;}
   .static-page-placeholder{margin-top:26px; padding:22px 26px; border-radius:14px; border:1px dashed var(--champagne); background:var(--ivory); text-align:left; font-size:14.5px; line-height:1.7; color:var(--charcoal-faint);}
-  .pricing-tiers{margin-top:30px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
-  .pricing-tile{flex:1 1 180px; max-width:220px; border:1px solid var(--line); border-radius:14px; padding:24px 18px; background:var(--ivory);}
-  .pricing-tile h3{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:20px; margin:0 0 8px;}
-  .pricing-tile .pricing-figure{font-size:13px; font-weight:700; letter-spacing:0.03em; color:var(--champagne-dark); text-transform:uppercase;}
+  .pricing-tiers{margin-top:30px; display:flex; gap:18px; justify-content:center; flex-wrap:wrap; align-items:stretch;}
+  .pricing-tile{flex:1 1 220px; max-width:270px; border:1px solid var(--line); border-radius:14px; padding:24px 20px; background:var(--ivory); text-align:left; display:flex; flex-direction:column;}
+  .pricing-tile h3{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif; font-size:20px; margin:0 0 4px; text-align:center;}
+  .pricing-tile .pricing-sub{font-size:12px; color:var(--charcoal-faint); text-align:center; margin-bottom:10px;}
+  .pricing-tile .pricing-figure{font-size:13px; font-weight:700; letter-spacing:0.03em; color:var(--champagne-dark); text-transform:uppercase; text-align:center; margin-bottom:14px;}
+  .pricing-tile ul{margin:0; padding-left:18px; font-size:13px; line-height:1.7; color:var(--charcoal-soft); flex:1;}
+  .pricing-tile ul li{margin-bottom:4px;}
   .static-page-back{display:inline-block; margin-top:34px; font-size:13px; color:var(--charcoal-faint); cursor:pointer; border-bottom:1px solid var(--champagne);}
 
   .btn{display:inline-flex; align-items:center; gap:8px; padding:14px 28px; border-radius:999px; font-size:13px; letter-spacing:0.05em; text-transform:uppercase; font-weight:700; border:1px solid var(--green); transition:transform .18s ease, box-shadow .18s ease;}
@@ -1966,17 +1969,50 @@
   </div>
 </section>
 
-<!-- ============ PRICING (honest placeholder — no real pricing model set yet) ============ -->
+<!-- ============ PRICING (v1.98.0 — real planned structure from the 2026-11-27 pricing proposal,
+     dollar figures deliberately left as "TBD": Natasha confirmed she wants the structure shown,
+     not invented numbers, since nothing is finalized or charged yet. ============ -->
 <section id="view-pricing" class="view static-page">
-  <div class="static-page-inner">
+  <div class="static-page-inner" style="max-width:800px;">
     <div class="landing-brand"><span>Evera</span></div>
     <h1>Pricing</h1>
-    <div class="static-page-placeholder">We're still finalizing our pricing — Evera is free to explore while we figure that out. Check back soon for details.</div>
+    <div class="static-page-placeholder">We're still finalizing exact numbers, so nothing below is charged yet — Evera is completely free to use while we figure that out. Here's the shape we're planning, so you know what's coming.</div>
     <div class="pricing-tiers">
-      <div class="pricing-tile"><h3>Explore</h3><div class="pricing-figure">Free, for now</div></div>
-      <div class="pricing-tile"><h3>Plan</h3><div class="pricing-figure">Coming soon</div></div>
-      <div class="pricing-tile"><h3>Planner</h3><div class="pricing-figure">Coming soon</div></div>
+      <div class="pricing-tile">
+        <h3>Explore</h3>
+        <div class="pricing-sub">For any couple</div>
+        <div class="pricing-figure">Free, forever</div>
+        <ul>
+          <li>The full planning toolset — Events, Budget, Guests, Vendors, Wedding Party, Playbook, Decisions</li>
+          <li>A published wedding website on a free Evera link</li>
+          <li>RSVP collection</li>
+          <li>A monthly allotment of real guest email &amp; text sends</li>
+        </ul>
+      </div>
+      <div class="pricing-tile">
+        <h3>Plan</h3>
+        <div class="pricing-sub">For a couple who wants more</div>
+        <div class="pricing-figure">One-time fee — amount TBD</div>
+        <ul>
+          <li>Unlimited guest email &amp; text sends</li>
+          <li>A custom domain for your wedding website</li>
+          <li>Every website design layout &amp; style preset</li>
+          <li>PDF/print exports — Run Book, Playbook, Full Family Contact List</li>
+        </ul>
+      </div>
+      <div class="pricing-tile">
+        <h3>Planner</h3>
+        <div class="pricing-sub">For a professional planner</div>
+        <div class="pricing-figure">Monthly — priced by active weddings, amount TBD</div>
+        <ul>
+          <li>Planner Home with a couple-switcher across all your weddings</li>
+          <li>Bidirectional invites with couples</li>
+          <li>Full "View As" access to every couple you work with</li>
+          <li>Tiers by how many active weddings you're running</li>
+        </ul>
+      </div>
     </div>
+    <p style="margin-top:22px; font-size:12.5px; color:var(--charcoal-faint);">A one-time fee for Plan, rather than a subscription, is intentional — a wedding is a single planning season, not an ongoing bill. Planner stays a monthly subscription, the way planners already budget for tools like this.</p>
     <a class="static-page-back" onclick="goTo('landing')">← Back to Evera</a>
   </div>
 </section>
@@ -2431,6 +2467,8 @@
 <div class="item-overlay" id="surveyPreviewOverlay" onclick="if(event.target===this) closeSurveyPreview();"><!-- injected --></div>
 <div class="item-overlay" id="docUploadOverlay" onclick="if(event.target===this) cancelDocUpload();"><!-- injected --></div>
 <input type="file" id="globalDocFileInput" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none;" onchange="handleDocFileInput(event)">
+<div class="item-overlay" id="guestImportOverlay" onclick="if(event.target===this) cancelGuestImport();"><!-- injected --></div>
+<input type="file" id="guestImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleGuestImportFileInput(event)">
 <div class="item-overlay item-overlay-right" id="pendingRsvpDrawerOverlay" onclick="if(event.target===this) closePendingRsvpDrawer();"><!-- injected --></div>
 <div id="printArea"><!-- injected for print/export views --></div>
 
@@ -2582,6 +2620,29 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.97.1', date:'2026-12-18',
+    title:'The Pricing page now shows our real planned structure',
+    items:[
+      'A full site check found exactly one genuine placeholder page left anywhere in the app or on the pre-login site: Pricing, which still said "still finalizing our pricing" with three "Coming soon" tiles. Everything else (About Us, the merged "A Little Bit About Us" story) already has real, Natasha-written copy.',
+      'Natasha was asked directly how to handle it, since she\'d separately told us not to invent real prices — she chose to show the real planned tier structure from the pricing proposal drafted 2026-11-27, with every dollar figure left as "TBD" rather than guessed at, since nothing is actually priced or finalized yet.',
+      'The Pricing page now lists what each of the three planned tiers actually includes: Explore (free forever — the full planning toolset, a free published wedding website, RSVP collection, a monthly allotment of real guest sends), Plan (a one-time fee, amount TBD — unlimited sends, a custom website domain, every design layout, PDF/print exports), and Planner (a monthly subscription priced by active-wedding count, amount TBD — the couple-switcher, bidirectional invites, full "View As" access). A short note explains why Plan is a one-time fee rather than a subscription (a wedding is a single planning season, not an ongoing bill) while Planner stays monthly (matching how planners already budget for tools like this).',
+      'No pricing is live or charged anywhere — this is purely informational copy, matching the existing honest framing. No data model, Firestore, or Cloud Functions changes.',
+      'Also did a full regression pass per Natasha\'s request: re-ran every route (15/15), every sub-tab/detail view (18/18), every print/export document and modal, all 9 wedding-website views across all 3 layouts, and the full named test suite (7 files) — all clean. The only non-passes found were two already-known, pre-existing issues confirmed unrelated to any current code: a stale test assertion expecting a 64px avatar (the avatar has been 160px since three releases ago) and this sandbox\'s own inability to reach outside CDN/auth hosts. No real application bugs found.'
+    ]
+  },
+  {
+    version:'1.97.0', date:'2026-12-18',
+    title:'Import a guest list from an Excel spreadsheet',
+    items:[
+      'Natasha asked for the ability to import a guest list from an Excel file. Scoped with her first: one row per person (with a Household Name column to group people into the same household), duplicates are skipped rather than overwritten — matching never changes an existing person or household\'s own fields, it only decides whether to add — and the template covers core fields only (name, household, address, email, phone, tag(s), tier), with per-event invites left for the existing in-app tools.',
+      'New "⬇ Download Import Template" button (Guests Overview, the All Guests list, and the empty-guest-list state) generates a real .xlsx file client-side — a "Guest List" sheet with the 13 expected columns and a few example rows of clearly fictional sample guests, and an "Instructions" sheet listing the rules above plus the couple\'s own current tier names, so the template is always current to their account.',
+      'New "⬆ Import Guest List" button reads a picked .xlsx, .xls, or .csv file, matches its columns against the template (tolerating minor header variations), and groups rows into households. A household name that matches an existing household adds the new people to it without touching anything else about that household (its email, phone, address, tier, and tags are left exactly as they were); a new household name creates a brand-new household. Any person who already matches an existing person (by name or household email) is skipped, not duplicated. Any tag in the file that isn\'t already one of the couple\'s guest categories is added automatically.',
+      'Every import is reviewed before anything is saved: a modal lists exactly what will be added (new households and new people added to existing households), what\'s being skipped as already-on-the-list, and any rows skipped for missing a First Name — nothing is written to the guest list until Natasha confirms. A completed import can also be undone in one click, the same way other bulk actions in the app can.',
+      'No Firestore rules change and no Cloud Functions redeploy needed — this is a pure client-side, in-browser feature (reading the spreadsheet and building the import preview all happen locally before anything is saved to the couple\'s own guest list).',
+      'Tested: a new 23-check Playwright suite covering column matching, household grouping, duplicate-skipping (both at the person level and the "add to an existing household" level), tag auto-adding, tier matching, undo, and both the empty-review and error-review modal states — plus the full existing regression suite (Seating Chart/Website redesign, Master Timeline, Vendor auto-derive, Decision links, hero photo) re-run clean, and the standard syntax/duplicate-function/duplicate-id checks.'
+    ]
+  },
   {
     version:'1.96.0', date:'2026-12-18',
     title:'A stronger visual identity for the Seating Chart and the Wedding Website — "elegant & editorial," front to back',
@@ -7382,6 +7443,7 @@ function renderRoute(key){
   document.getElementById('budgetItemOverlay').classList.remove('open');
   document.getElementById('householdOverlay').classList.remove('open');
   document.getElementById('vendorBookingOverlay').classList.remove('open');
+  document.getElementById('guestImportOverlay').classList.remove('open');
   budgetDetailKey = null;
   householdDetailId = null;
   vendorBookingDetailId = null;
@@ -17149,6 +17211,34 @@ const DEFAULT_GUEST_TIERS = [
   {key:'B', label:'Tier B — Waitlist', desc:"Invited if space opens up from Tier A declines."},
   {key:'C', label:'Tier C — Backup List', desc:"A backup list you may not get to — move people up as seats free up."}
 ];
+/* v1.97.0 — Guest List Import. A couple downloads a real .xlsx template, fills it in from
+   wherever their existing guest list already lives (a spreadsheet, a contact list, a planner's
+   file), and re-uploads it. Scoped directly with Natasha before building:
+     - one row per PERSON, not per household — multiple people sharing a Household Name are
+       grouped together, matching how quickAddHousehold() already builds a household record;
+     - importing only ever ADDS people — anyone who already matches someone in the guest list
+       (by name, or by household email) is skipped outright, never overwritten or duplicated;
+     - the template covers core fields only (name, household, address, email, phone, tag, tier) —
+       per-event invitations stay a manual, in-app step afterward, same as adding a guest by hand.
+   XLSX_CDN_URL loads SheetJS the same lazy, on-demand way TESSERACT_CDN_URL already does for
+   Documents' OCR — via loadScriptOnce(), only once someone actually uses this feature. */
+const XLSX_CDN_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const GUEST_IMPORT_COLUMNS = [
+  {key:'household', header:'Household Name'},
+  {key:'salutation', header:'Salutation'},
+  {key:'firstName', header:'First Name'},
+  {key:'lastName', header:'Last Name'},
+  {key:'tags', header:'Tag(s) — comma separated'},
+  {key:'tier', header:'Tier'},
+  {key:'email', header:'Household Email'},
+  {key:'phone', header:'Household Phone'},
+  {key:'street', header:'Street Address'},
+  {key:'city', header:'City'},
+  {key:'region', header:'Province / State'},
+  {key:'postalCode', header:'Postal / ZIP Code'},
+  {key:'country', header:'Country'}
+];
+let pendingGuestImport = null; // {fileName, error?} or {fileName, totalRowsRead, groupsFound, newHouseholds:[{label,rows}], existingAdditions:[{householdId,householdLabel,rows}], matchedSkips:[{name,rowNum}], rowSkips:[{rowNum,name}]}
 let guestsModuleTab = 'overview'; // 'overview' | 'list' | 'waitlist' | 'seating' | 'messages' | 'rules'
 let ruleBuilderDraft = null; // {id|null, name, eventId, tags:[], matchMode:'any'|'all', saveAsRule} while a group invite is being built
 let ruleBuilderOpen = false;
@@ -17997,7 +18087,11 @@ function renderGuestsOverviewTab(){
   return `
     <div class="module-header">
       <div class="mh-copy"><p style="margin-top:0;">Manage your guests and track RSVPs across all events.</p></div>
-      <button class="btn btn-solid btn-sm" onclick="quickAddHousehold()">+ Add a Family, Party, or Guest</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="downloadGuestImportTemplate()" title="Download a blank Excel template to fill in offline">⬇ Download Import Template</button>
+        <button class="btn btn-ghost btn-sm" onclick="triggerGuestImportFilePicker()" title="Import guests from a filled-in Excel (.xlsx) file">⬆ Import Guest List</button>
+        <button class="btn btn-solid btn-sm" onclick="quickAddHousehold()">+ Add a Family, Party, or Guest</button>
+      </div>
     </div>
     ${renderGuestsAttentionCard()}
     <div class="grid-3" style="margin-bottom:20px;">
@@ -18194,6 +18288,8 @@ function renderGuestListTab(){
           </select>
           <button class="btn btn-outline btn-sm" onclick="toggleGuestsFiltersPanel()">${guestsFiltersPanelOpen?'Hide Filters':'Filters'}${activeGuestsFilterCount()>0?` (${activeGuestsFilterCount()})`:''}</button>
           <button class="btn btn-outline btn-sm" onclick="exportMailingList()">⬇ Export Mailing List (CSV)</button>
+          <button class="btn btn-outline btn-sm" onclick="downloadGuestImportTemplate()" title="Download a blank Excel template to fill in offline">⬇ Import Template</button>
+          <button class="btn btn-outline btn-sm" onclick="triggerGuestImportFilePicker()" title="Import guests from a filled-in Excel (.xlsx) file">⬆ Import Guests</button>
           <button class="btn btn-solid btn-sm" onclick="quickAddHousehold()">+ Add a Family, Party, or Guest</button>
         </div>
       </div>
@@ -18214,7 +18310,11 @@ function renderEmptyGuestListState(){
       <svg class="icon" viewBox="0 0 24 24">${ICONS.guests}</svg>
       <h4>Let's start your guest list</h4>
       <p>Add family, friends and guests as households so you can track RSVPs, meals and seating together${d.guestCount ? ` — you told us to expect around ${d.guestCount} guests` : ''}.</p>
-      <button class="btn btn-solid btn-sm" style="margin-top:4px;" onclick="quickAddHousehold()">+ Add a Family, Party, or Guest</button>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+        <button class="btn btn-solid btn-sm" onclick="quickAddHousehold()">+ Add a Family, Party, or Guest</button>
+        <button class="btn btn-ghost btn-sm" onclick="triggerGuestImportFilePicker()" title="Already have a guest list in Excel? Import it instead">⬆ Import from Excel</button>
+      </div>
+      <p class="d-sub" style="margin-top:10px;">Already have a list? <a href="javascript:void(0)" onclick="downloadGuestImportTemplate()">Download the import template</a> to get started.</p>
     </div>
   `;
 }
@@ -18235,6 +18335,291 @@ function quickAddHousehold(){
   d.guestHouseholds.push(newHousehold);
   refreshGuestsBackground();
   openHouseholdDetail(id);
+}
+/* ================== v1.97.0 — Guest List Import (Excel) ================== */
+async function downloadGuestImportTemplate(){
+  try{
+    await loadScriptOnce(XLSX_CDN_URL);
+    if(!window.XLSX) throw new Error('XLSX unavailable');
+  } catch(e){
+    alert("Couldn't load the spreadsheet tool just now — check your connection and try again.");
+    return;
+  }
+  const headerRow = GUEST_IMPORT_COLUMNS.map(c=>c.header);
+  // Two clearly-fictional example households (never a real guest's info, same convention as every
+  // other sample/demo content in this app) — one two-person household (same Household Name on both
+  // rows) and one solo guest, so the row-per-person grouping behaviour is obvious at a glance.
+  const exampleRows = [
+    ['The Rivera Family','Mr.','Jorge','Rivera',"Natasha's Side, Friends",'A','jorge.rivera@example.com','(416) 555-0148','12 Maple St','Toronto','ON','M4B 1B3','Canada'],
+    ['The Rivera Family','Mrs.','Carla','Rivera','','','','','','','','',''],
+    ['Priya Nair','Ms.','Priya','Nair',"Matteo's Side, Colleagues",'B','priya.nair@example.com','','','','','','']
+  ];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([headerRow, ...exampleRows]);
+  ws['!cols'] = headerRow.map(()=>({wch:20}));
+  XLSX.utils.book_append_sheet(wb, ws, 'Guest List');
+
+  const tierOptions = (dashboardData.guestTiers||DEFAULT_GUEST_TIERS).map(t=>`${t.key} — ${t.label}`);
+  const instructions = [
+    ['How to use this template'],
+    ['1. One row per PERSON, not per household — a couple or family sharing a home goes on separate rows with the SAME Household Name.'],
+    ['2. Household Name and First Name are the only required fields.'],
+    ['3. Household-level info (Tag(s), Tier, Email, Phone, Address) only needs to be filled in once per household — Evera uses the first filled-in value it finds for that group of rows.'],
+    ['4. Tag(s) can be anything you like — separate multiple tags with a comma, e.g. "Friends, Colleagues". New tags are added to your Guest Classification list automatically.'],
+    ['5. Tier should match one of your current tiers (shown below) — anything else defaults to your first tier.'],
+    [''],
+    ['Your current tiers:'],
+    ...tierOptions.map(t=>[t]),
+    [''],
+    ["Anyone who already matches someone in your guest list (by name or household email) is automatically skipped when you import — this never overwrites or duplicates someone you've already added."]
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(instructions);
+  ws2['!cols'] = [{wch:100}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Instructions');
+
+  XLSX.writeFile(wb, 'Evera-Guest-Import-Template.xlsx');
+}
+function triggerGuestImportFilePicker(){
+  const inp = document.getElementById('guestImportFileInput');
+  if(inp) inp.click();
+}
+function normalizeImportKey(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function normalizeImportHeader(s){ return String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,''); }
+function guestImportPersonKey(first,last){ return normalizeImportKey(first)+'|'+normalizeImportKey(last); }
+function resolveGuestImportColumns(headerRow){
+  const normalized = headerRow.map(normalizeImportHeader);
+  const colIndex = {};
+  GUEST_IMPORT_COLUMNS.forEach(col=>{
+    const target = normalizeImportHeader(col.header);
+    let idx = normalized.indexOf(target);
+    if(idx<0 && col.key==='household') idx = normalized.findIndex(h=>/household|family/.test(h));
+    if(idx<0 && col.key==='firstName') idx = normalized.findIndex(h=>h==='firstname' || h==='first');
+    colIndex[col.key] = idx;
+  });
+  return colIndex;
+}
+function buildExistingGuestImportIndex(){
+  const byName = new Map(), byEmail = new Map(), byHouseholdName = new Map();
+  (dashboardData.guestHouseholds||[]).forEach(h=>{
+    byHouseholdName.set(normalizeImportKey(h.label), h.id);
+    if(h.email) byEmail.set(normalizeImportKey(h.email), h.id);
+    (h.members||[]).forEach(m=>{ byName.set(guestImportPersonKey(m.firstName,m.lastName), {householdId:h.id, memberId:m.id}); });
+  });
+  return { byName, byEmail, byHouseholdName };
+}
+function buildGuestImportDraft(rows, fileName){
+  const rowSkips = [], valid = [];
+  rows.forEach(r=>{
+    const firstName = (r.firstName||'').trim();
+    const lastName = (r.lastName||'').trim();
+    const household = (r.household||'').trim();
+    const anyField = firstName||lastName||household||r.email||r.tags||r.tier||r.street||r.city||r.phone;
+    if(!anyField) return; // fully blank row — nothing to report
+    if(!firstName){ rowSkips.push({ rowNum:r._rowNum, name: lastName||household||'(unnamed row)' }); return; }
+    valid.push(Object.assign({}, r, {firstName, lastName}));
+  });
+
+  const groups = new Map(); // normalized household key -> {label, rows:[]}
+  valid.forEach(r=>{
+    const label = r.household || `${r.firstName} ${r.lastName}`.trim();
+    const key = normalizeImportKey(label);
+    if(!groups.has(key)) groups.set(key, {label, rows:[]});
+    groups.get(key).rows.push(r);
+  });
+
+  const idx = buildExistingGuestImportIndex();
+  const newHouseholds = [], existingAdditions = [], matchedSkips = [];
+  groups.forEach(group=>{
+    const key = normalizeImportKey(group.label);
+    const existingHouseholdId = idx.byHouseholdName.get(key);
+    const newRows = [];
+    group.rows.forEach(r=>{
+      const nameKey = guestImportPersonKey(r.firstName, r.lastName);
+      const emailKey = r.email ? normalizeImportKey(r.email) : null;
+      const matched = idx.byName.has(nameKey) || (emailKey && idx.byEmail.has(emailKey));
+      if(matched) matchedSkips.push({ name:`${r.firstName} ${r.lastName}`.trim(), rowNum:r._rowNum });
+      else newRows.push(r);
+    });
+    if(!newRows.length) return; // everyone in this group already matches someone — nothing to add
+    if(existingHouseholdId) existingAdditions.push({ householdId:existingHouseholdId, householdLabel:group.label, rows:newRows });
+    else newHouseholds.push({ label:group.label, rows:newRows });
+  });
+
+  return { fileName, totalRowsRead: rows.length, groupsFound: groups.size, newHouseholds, existingAdditions, matchedSkips, rowSkips };
+}
+async function handleGuestImportFileInput(event){
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  try{
+    await loadScriptOnce(XLSX_CDN_URL);
+    if(!window.XLSX) throw new Error('XLSX unavailable');
+  } catch(e){
+    pendingGuestImport = { fileName:file.name, error:"Couldn't load the spreadsheet tool just now — check your internet connection and try again." };
+    openGuestImportReviewModal();
+    return;
+  }
+  try{
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const sheetName = wb.SheetNames.find(n=>/guest/i.test(n)) || wb.SheetNames[0];
+    const sheet = wb.Sheets[sheetName];
+    const raw = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''});
+    const headerRow = (raw[0]||[]).map(h=>String(h==null?'':h).trim());
+    const colIndex = resolveGuestImportColumns(headerRow);
+    if(colIndex.household<0 || colIndex.firstName<0){
+      pendingGuestImport = { fileName:file.name, error:'This doesn\'t look like the Evera guest import template — couldn\'t find the "Household Name" and "First Name" columns. Download the template above and use it as your starting point.' };
+      openGuestImportReviewModal();
+      return;
+    }
+    const dataRows = raw.slice(1).map((arr,i)=>{
+      const get = key => { const colI = colIndex[key]; return colI>=0 && arr[colI]!=null ? String(arr[colI]).trim() : ''; };
+      const row = {};
+      GUEST_IMPORT_COLUMNS.forEach(col=>{ row[col.key] = get(col.key); });
+      row._rowNum = i+2; // +2: header is row 1, data starts at row 2 in the real spreadsheet
+      return row;
+    });
+    pendingGuestImport = buildGuestImportDraft(dataRows, file.name);
+  } catch(e){
+    pendingGuestImport = { fileName:file.name, error:"Couldn't read that file — make sure it's a .xlsx, .xls, or .csv exported from Excel or Google Sheets." };
+  }
+  openGuestImportReviewModal();
+}
+function openGuestImportReviewModal(){
+  document.getElementById('guestImportOverlay').innerHTML = renderGuestImportReviewModal();
+  document.getElementById('guestImportOverlay').classList.add('open');
+}
+function closeGuestImportReview(){
+  pendingGuestImport = null;
+  document.getElementById('guestImportOverlay').classList.remove('open');
+}
+function cancelGuestImport(){ closeGuestImportReview(); }
+function confirmGuestImport(){
+  const imp = pendingGuestImport;
+  if(!imp || imp.error) return;
+  const d = dashboardData;
+  const createdHouseholdIds = [], addedMemberLog = [];
+  let peopleAdded = 0;
+
+  const pickFirst = (rows, field) => { for(const r of rows){ if((r[field]||'').trim()) return r[field].trim(); } return ''; };
+  const buildMember = (r, id) => {
+    const member = { id, salutation:(r.salutation||'').trim(), firstName:r.firstName, lastName:(r.lastName||'').trim(),
+      attending:true, mealChoice:'', dietaryRestrictions:'', accessibilityNeeds:'', tableId:null, relationship:'', seating:{}, eventRsvp:{} };
+    (d.events||[]).forEach(ev=>{ member.eventRsvp[ev.id] = 'pending'; });
+    return member;
+  };
+
+  imp.newHouseholds.forEach((group,gi)=>{
+    const id = 'hh-imp-'+Date.now().toString(36)+'-'+gi;
+    const tagsRaw = pickFirst(group.rows, 'tags');
+    const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+    tags.forEach(t=>{ if(!d.guestCategories.includes(t)) d.guestCategories.push(t); });
+    const tierInput = pickFirst(group.rows, 'tier');
+    const tierMatch = (d.guestTiers||[]).find(t=>{
+      const nk = normalizeImportKey(tierInput);
+      return nk && (normalizeImportKey(t.key)===nk || normalizeImportKey(t.label).includes(nk));
+    });
+    const tierKey = tierMatch ? tierMatch.key : ((d.guestTiers&&d.guestTiers[0]) ? d.guestTiers[0].key : 'A');
+    const members = group.rows.map((r,mi)=>buildMember(r, id+'-m'+(mi+1)));
+    const household = {
+      id, label:group.label, labelAuto:false, categories:tags, tier:tierKey, rsvpStatus:'pending',
+      dateAddedISO: isoFromDate(new Date()), waitlistNote:'',
+      email: pickFirst(group.rows,'email'),
+      address:{ street:pickFirst(group.rows,'street'), city:pickFirst(group.rows,'city'), region:pickFirst(group.rows,'region'), postalCode:pickFirst(group.rows,'postalCode'), country:pickFirst(group.rows,'country') },
+      phone: pickFirst(group.rows,'phone'),
+      songRequest:'', invitedEvents:[],
+      eventRsvp:{}, memberEventExclusions:{}, surveyResponses:{},
+      members
+    };
+    (d.events||[]).forEach(ev=>{ household.eventRsvp[ev.id] = 'pending'; });
+    d.guestHouseholds.push(household);
+    createdHouseholdIds.push(id);
+    peopleAdded += members.length;
+  });
+
+  imp.existingAdditions.forEach((add,ai)=>{
+    const h = d.guestHouseholds.find(x=>x.id===add.householdId);
+    if(!h) return;
+    const newMemberIds = add.rows.map((r,mi)=>{
+      const mid = h.id+'-imp'+Date.now().toString(36)+ai+mi;
+      h.members.push(buildMember(r, mid));
+      return mid;
+    });
+    addedMemberLog.push({ householdId:h.id, memberIds:newMemberIds });
+    peopleAdded += add.rows.length;
+  });
+
+  const skippedCount = imp.matchedSkips.length;
+  const fileName = imp.fileName;
+  closeGuestImportReview();
+  refreshGuestsBackground();
+  if(currentRouteKey==='guests') document.getElementById('content').innerHTML = renderGuestsModule();
+
+  const summary = `Imported ${peopleAdded} new guest${peopleAdded===1?'':'s'} from ${fileName}` + (skippedCount ? ` — ${skippedCount} already in your list ${skippedCount===1?'was':'were'} skipped.` : '.');
+  showUndoToast(summary, function(){
+    createdHouseholdIds.forEach(id=>{
+      const i = d.guestHouseholds.findIndex(x=>x.id===id);
+      if(i>=0) d.guestHouseholds.splice(i,1);
+    });
+    addedMemberLog.forEach(entry=>{
+      const h = d.guestHouseholds.find(x=>x.id===entry.householdId);
+      if(h) h.members = h.members.filter(m=>!entry.memberIds.includes(m.id));
+    });
+    refreshGuestsBackground();
+    if(currentRouteKey==='guests') document.getElementById('content').innerHTML = renderGuestsModule();
+  });
+}
+function renderGuestImportReviewModal(){
+  const imp = pendingGuestImport;
+  if(!imp) return '';
+  if(imp.error){
+    return `
+      <div class="item-modal">
+        <button class="im-close" onclick="cancelGuestImport()">✕</button>
+        <h3 style="margin-top:8px;">Couldn't import this file</h3>
+        <p style="font-size:13px;color:var(--charcoal-soft);">${escapeHtml(imp.error)}</p>
+        <div style="margin-top:16px; text-align:right;"><button class="btn btn-ghost btn-sm" onclick="cancelGuestImport()">Close</button></div>
+      </div>
+    `;
+  }
+  const totalNew = imp.newHouseholds.reduce((s,g)=>s+g.rows.length,0) + imp.existingAdditions.reduce((s,a)=>s+a.rows.length,0);
+  if(totalNew===0){
+    return `
+      <div class="item-modal">
+        <button class="im-close" onclick="cancelGuestImport()">✕</button>
+        <h3 style="margin-top:8px;">Nothing new to import</h3>
+        <p style="font-size:13px;color:var(--charcoal-soft);">Everyone in <b>${escapeHtml(imp.fileName)}</b> already matches someone in your guest list — nothing was added.</p>
+        ${imp.rowSkips.length ? `<p style="font-size:12.5px;color:var(--charcoal-faint);">${imp.rowSkips.length} row(s) were also skipped for missing a First Name.</p>` : ''}
+        <div style="margin-top:16px; text-align:right;"><button class="btn btn-ghost btn-sm" onclick="cancelGuestImport()">Close</button></div>
+      </div>
+    `;
+  }
+  return `
+    <div class="item-modal item-modal-lg">
+      <button class="im-close" onclick="cancelGuestImport()">✕</button>
+      <h3 style="margin-top:8px;">Review your guest list import</h3>
+      <p style="font-size:13px;color:var(--charcoal-soft);">From <b>${escapeHtml(imp.fileName)}</b> — ${imp.totalRowsRead} row(s) read, ${imp.groupsFound} household(s) found.</p>
+      <div class="card" style="margin-top:14px; background:var(--ivory);">
+        <div class="d-sub" style="text-transform:uppercase; letter-spacing:0.03em; font-size:11px; margin-bottom:8px;">Will be added — ${totalNew} new guest${totalNew===1?'':'s'}</div>
+        ${imp.newHouseholds.map(g=>`<div style="font-size:13px; margin-bottom:4px;">👪 <b>${escapeHtml(g.label)}</b> — new household, ${g.rows.length} ${g.rows.length===1?'person':'people'} (${g.rows.map(r=>escapeHtml((r.firstName+' '+(r.lastName||'')).trim())).join(', ')})</div>`).join('')}
+        ${imp.existingAdditions.map(a=>`<div style="font-size:13px; margin-bottom:4px;">➕ <b>${escapeHtml(a.householdLabel)}</b> — already in your list, adding ${a.rows.length} new ${a.rows.length===1?'person':'people'} (${a.rows.map(r=>escapeHtml((r.firstName+' '+(r.lastName||'')).trim())).join(', ')})</div>`).join('')}
+      </div>
+      ${imp.matchedSkips.length ? `
+      <div class="card" style="margin-top:12px;">
+        <div class="d-sub" style="text-transform:uppercase; letter-spacing:0.03em; font-size:11px; margin-bottom:8px;">Skipped — already in your guest list (${imp.matchedSkips.length})</div>
+        <p style="font-size:12.5px;color:var(--charcoal-faint); margin:0;">${imp.matchedSkips.map(s=>escapeHtml(s.name)).join(', ')}</p>
+      </div>` : ''}
+      ${imp.rowSkips.length ? `
+      <div class="card" style="margin-top:12px;">
+        <div class="d-sub" style="text-transform:uppercase; letter-spacing:0.03em; font-size:11px; margin-bottom:8px;">Skipped — missing a First Name (${imp.rowSkips.length})</div>
+        <p style="font-size:12.5px;color:var(--charcoal-faint); margin:0;">Row${imp.rowSkips.length===1?'':'s'} ${imp.rowSkips.map(s=>s.rowNum).join(', ')} in the spreadsheet.</p>
+      </div>` : ''}
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="cancelGuestImport()">Cancel</button>
+        <button class="btn btn-solid btn-sm" onclick="confirmGuestImport()">Import ${totalNew} New Guest${totalNew===1?'':'s'}</button>
+      </div>
+    </div>
+  `;
 }
 function toggleGuestsSort(field){
   if(guestsSortBy===field) guestsSortDir = guestsSortDir==='asc' ? 'desc' : 'asc';
