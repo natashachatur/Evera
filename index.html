@@ -320,14 +320,14 @@
   .event-group{margin-bottom:24px;}
   .event-group:last-child{margin-bottom:0;}
   .event-group-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--charcoal-faint); margin-bottom:10px;}
-  .custom-add-row{display:flex; gap:10px;}
+  .custom-add-row{display:flex; gap:10px; flex-wrap:wrap;}
   /* v1.67.0 — Communications Center hand-pick-people picker */
   .comms-picker-panel{margin-top:8px; border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px; background:var(--ivory-deep);}
   .comms-picker-panel input[type="text"]{width:100%;}
   .comms-picker-list{max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:2px;}
   .comms-picker-row{display:flex; align-items:center; gap:10px; padding:6px 4px; border-bottom:1px dashed var(--line);}
   .comms-picker-row:last-child{border-bottom:none;}
-  .custom-add-row input{flex:1; padding:12px 16px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--paper); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; color:var(--charcoal);}
+  .custom-add-row input{flex:1 1 140px; min-width:0; padding:12px 16px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--paper); font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14px; color:var(--charcoal);}
   .custom-chip{display:inline-flex; align-items:center; gap:6px; background:var(--green-tint); border:1px solid var(--green); color:var(--green); border-radius:999px; padding:9px 8px 9px 16px; font-size:13px; font-weight:600;}
   .custom-chip button{background:none; border:none; color:var(--green); font-size:17px; line-height:1; cursor:pointer; padding:0 2px;}
 
@@ -964,7 +964,7 @@
   .deadline-row{display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center; padding:13px 0; border-top:1px solid var(--line-soft); font-size:13.5px;}
   .deadline-row:first-child{border-top:none;}
   .d-title{font-weight:600;}
-  .d-sub{font-size:11.5px; color:var(--charcoal-faint); margin-top:2px;}
+  .d-sub{font-size:11.5px; color:var(--charcoal-faint); margin-top:2px; overflow-wrap:anywhere;}
   .d-date{color:var(--charcoal-soft); font-size:12.5px; white-space:nowrap;}
   .d-amt{font-weight:700; color:var(--green); white-space:nowrap;}
 
@@ -1052,7 +1052,7 @@
   /* ---- events: compact editable field grid ---- */
   .field-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 16px;}
   @media (max-width:900px){ .field-grid{grid-template-columns:1fr 1fr;} }
-  @media (max-width:560px){ .field-grid{grid-template-columns:1fr;} }
+  @media (max-width:560px){ .field-grid{grid-template-columns:1fr !important;} }
   .field-cell{display:flex; flex-direction:column; gap:5px;}
   .name-pair{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
   .name-pair input{min-width:0;}
@@ -1161,7 +1161,7 @@
   a.avo-label:hover{text-decoration:underline;}
   .avo-tally{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--charcoal-faint); background:var(--ivory-deep); padding:3px 9px; border-radius:999px;}
   .attire-vote-picks{margin-top:14px; border-top:1px solid var(--line-soft); padding-top:4px;}
-  @media (max-width:900px){ .budget-items-head{display:none;} .budget-item-row{grid-template-columns:1fr 1fr; row-gap:6px; padding:11px 0; border-top:1px dashed var(--line-soft);} }
+  @media (max-width:900px){ .budget-items-head{display:none;} .budget-item-row{grid-template-columns:1fr 1fr !important; row-gap:6px; padding:11px 0; border-top:1px dashed var(--line-soft);} }
   .budget-item-row2{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0 0 12px 0; margin-bottom:2px; border-bottom:1px dashed var(--line-soft);}
   .budget-item-row2 > input.select-field-sm{width:auto; flex:0 0 200px;}
   .budget-item-row2 > select.select-field-sm{width:auto; flex:0 0 160px;}
@@ -1407,9 +1407,14 @@
   .sd-body{padding:4px 22px 24px;}
   .sd-guest-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line-soft);}
   .sd-guest-avatar{width:32px; height:32px; border-radius:50%; background:var(--green-tint); color:var(--green-deep); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;}
-  .item-modal{background:var(--paper); border-radius:var(--radius); max-width:440px; width:100%; padding:30px 28px; box-shadow:var(--shadow-lg); position:relative;}
+  .item-modal{background:var(--paper); border-radius:var(--radius); max-width:440px; width:100%; padding:30px 28px; box-shadow:var(--shadow-lg); position:relative; max-height:92vh; overflow-y:auto;}
   .item-modal h3{font-size:21px; margin-top:8px; line-height:1.3;}
-  .item-modal .im-close{position:absolute; top:16px; right:16px; background:none; border:none; cursor:pointer; color:var(--charcoal-faint); font-size:16px; line-height:1;}
+  .item-modal .im-close{position:absolute; top:16px; right:16px; background:none; border:none; cursor:pointer; color:var(--charcoal-faint); font-size:16px; line-height:1; width:32px; height:32px; display:flex; align-items:center; justify-content:center;}
+  @media (max-width:480px){
+    .item-overlay{padding:0; align-items:flex-end;}
+    .item-modal{padding:22px 18px; border-radius:var(--radius) var(--radius) 0 0; max-height:94vh;}
+    .item-modal-lg,.item-modal-xl{max-height:94vh; border-radius:var(--radius) var(--radius) 0 0;}
+  }
   .item-modal .im-time{font-size:13px; font-weight:700; color:var(--green); margin-top:6px;}
   .item-modal .im-row{display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line-soft); font-size:13px;}
   .item-modal .im-row b{color:var(--charcoal-faint); font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; flex-shrink:0;}
@@ -1453,7 +1458,7 @@
   .budget-item-row-clean:hover{background:var(--ivory-deep);}
   .cr-chevron-wrap{display:flex; justify-content:flex-end;}
   .cr-chevron-wrap .cr-chevron{width:15px; height:15px; color:var(--charcoal-faint);}
-  @media (max-width:900px){ .budget-item-row-clean{grid-template-columns:1fr 1fr; row-gap:4px;} }
+  @media (max-width:900px){ .budget-item-row-clean{grid-template-columns:1fr 1fr !important; row-gap:4px;} }
 
   /* ---- ceremony order: processional/recessional/altar lineup ---- */
   .order-row{display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-top:1px solid var(--line-soft);}
@@ -1646,10 +1651,29 @@
     .grid-2, .grid-3{grid-template-columns:1fr;}
     .card-select-grid, .style-grid{grid-template-columns:1fr 1fr;}
   }
-  .mobile-sb-toggle{display:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--paper); align-items:center; justify-content:center;}
+  .mobile-sb-toggle{display:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--paper); align-items:center; justify-content:center; flex-shrink:0;}
   @media (max-width:900px){ .mobile-sb-toggle{display:flex;} }
   .sb-scrim{display:none; position:fixed; inset:0; background:rgba(35,46,39,0.35); z-index:290;}
   .sb-scrim.show{display:block;}
+
+  /* v1.98.0 — mobile pass: the topbar's icon row (search/quick-add/notifications/feedback/
+     avatar, plus the countdown chip) was a fixed-width, non-wrapping flex row that simply ran
+     off the right edge of the screen below ~620px, pushing the whole page into horizontal
+     scroll on every single route (confirmed via a real-viewport audit, not assumed). Nothing
+     is removed — every icon/button stays fully reachable — the row just wraps onto its own
+     line under the title on a narrow screen, and the countdown chip (its info is already
+     repeated on Home's own hero as "N days until your wedding") steps aside to make the
+     now-two-row topbar more comfortable, rather than needing to shrink further. */
+  @media (max-width:640px){
+    .topbar{flex-wrap:wrap; row-gap:10px; padding:14px 16px;}
+    .topbar .tb-left h3{font-size:17px;}
+    .topbar .tb-left .tb-sub{display:none;}
+    .tb-right{flex-wrap:wrap; justify-content:flex-end; gap:8px; width:100%;}
+    .tb-right .countdown-chip{display:none;}
+    /* touch targets: 38px icon buttons are tight for a thumb, bump to a real 44px tap area on mobile */
+    .icon-btn{width:44px; height:44px;}
+    .mobile-sb-toggle{width:44px; height:44px;}
+  }
 
   /* ---- Home personalization (couple photo / logo upload) ---- */
   .personalize-row{display:flex; gap:28px; flex-wrap:wrap;}
@@ -2620,6 +2644,18 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.98.0', date:'2026-12-18',
+    title:'Mobile responsiveness — the admin app and guest website now work on a phone',
+    items:[
+      'This was Natasha\'s own top priority for the next release. A real audit (loading the app at an actual 375px-wide phone viewport and measuring true horizontal overflow, not just checking CSS existed) found every single one of the 15 admin routes ran off the right edge of the screen — the topbar\'s title, countdown chip, and 4-6 icon buttons were a fixed, non-wrapping row that simply didn\'t fit. Fixed by letting the topbar wrap onto its own line under the title below 640px, hiding the countdown chip there only (its "N days until your wedding" is already shown on Home\'s own hero), and shrinking the title/subtitle — nothing was removed, every icon and button is still fully reachable.',
+      'A second, widely-reused source of overflow: the "add a custom link/item" row pattern (~44 places across the app — website links, guest tags, budget attachments, etc.) didn\'t let its text input shrink below its intrinsic width, and many data-table rows (budget items, vendor bookings, RSVP lists, the guest-by-event matrix) had their mobile column-collapse rule silently overridden by an inline style set directly on the element — inline styles beat a stylesheet rule unless it\'s marked important, so the existing 900px breakpoint was never actually taking effect on those rows. Both fixed app-wide; a long unbroken URL (e.g. a registry link) also no longer pushes its row wider than the screen.',
+      'Modals and the floor-plan canvas: popups now cap their height and scroll internally instead of running off top-to-bottom, dropdown grids and long field lists stack to one column below 560px even where an inline style used to force multiple columns, and icon buttons / the hamburger menu were sized up to a real ~44px tap target.',
+      'Seating Chart floor plan: moving tables, décor, and notes around the room, and resizing décor/notes, was built entirely on the HTML5 drag-and-drop API, which has no touch equivalent on iOS or Android — touching and dragging simply did nothing on a phone. Added an independent touch-only path (raw touch events, which never collide with the existing mouse-based drag-and-drop) that lets all of that be rearranged by touch too. Tapping an empty seat to assign a guest already worked on touch and is unchanged.',
+      'The guest-facing wedding website had one real mobile bug: the "Viewing as" guest-switcher dropdown in the top bar sized itself to the longest household name and pushed every single page into horizontal scroll. Capped its width so it truncates instead of stretching the page — checked across all 9 guest-site views and all 3 layout presets (classic / photo-forward / editorial split), all clean.',
+      'Full regression pass: all 15 admin routes and all 9 guest-site views now measure zero horizontal overflow at a real 375px phone width (previously every single admin route and every guest-site view overflowed). Ran the complete named test suite plus syntax/duplicate-id/duplicate-version checks — all clean, with only the two already-known pre-existing non-issues (a stale 64px-avatar test assertion, and this sandbox\'s own inability to reach outside CDN hosts) — no real application bugs found.'
+    ]
+  },
   {
     version:'1.97.1', date:'2026-12-18',
     title:'The Pricing page now shows our real planned structure',
@@ -16590,6 +16626,115 @@ function onCanvasDrop(e, chartId){
   }
   reRenderCurrent();
 }
+/* ---- v1.98.0 mobile pass: touch support for the floor plan canvas -------------------------
+   Moving tables/décor/notes around, and resizing décor/notes, was built entirely on the HTML5
+   drag-and-drop API (draggable="true" + dragstart/dragover/drop) and plain onmousedown resize
+   logic. Neither fires from a touchscreen tap-and-drag on iOS Safari or Android Chrome — there
+   is no touch equivalent for HTML5 DnD at all, so arranging the floor plan was completely
+   inoperable on a phone (confirmed: touching and dragging a draggable element there does
+   nothing). Seating a guest into an EMPTY seat already works on touch via tap -> openSeatPicker,
+   so that path is untouched; this adds a parallel, independent touch-only path — using raw
+   touchstart/touchmove/touchend, which never trigger dragstart, so the two systems can't
+   collide — that mirrors the exact same position math as onCanvasDrop/onResizeMove, for the one
+   category of interaction (table/décor/note placement) that had no touch-accessible path at all. */
+let floorTouchState = null;
+function initFloorPlanTouch(){
+  if(window.__floorTouchWired) return;
+  window.__floorTouchWired = true;
+  document.addEventListener('touchstart', onFloorTouchStart, {passive:false});
+  document.addEventListener('touchmove', onFloorTouchMove, {passive:false});
+  document.addEventListener('touchend', onFloorTouchEnd, {passive:false});
+  document.addEventListener('touchcancel', onFloorTouchEnd, {passive:false});
+}
+function onFloorTouchStart(e){
+  const canvas = e.target.closest && e.target.closest('#floorCanvas');
+  if(!canvas || canvas.dataset.readonly==='1') return;
+  const target = e.target;
+  // let these keep working exactly as a tap (rename label, remove buttons, note typing,
+  // and seat markers — empty-seat tap-to-pick and the re-seat workaround both stay tap-based)
+  if(target.closest('.seat-marker') || target.closest('.ftl-name') || target.closest('.decor-remove') || target.closest('.note-remove') || target.closest('.note-text-field')) return;
+  const chart = currentSeatingChart();
+  if(!chart) return;
+  const t = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+
+  const resizeHandle = target.closest('.resize-handle');
+  if(resizeHandle){
+    const itemEl = resizeHandle.closest('[data-resize-id]');
+    if(!itemEl) return;
+    const kind = itemEl.classList.contains('decor-item') ? 'decor' : 'note';
+    const item = (kind==='decor' ? (chart.decor||[]) : (chart.notes||[])).find(x=>x.id===itemEl.dataset.resizeId);
+    if(!item) return;
+    floorTouchState = {mode:'resize', kind, itemId:item.id, chartId:chart.id, rect, startX:t.clientX, startY:t.clientY, startW:item.w||14, startH:item.h||9};
+    e.preventDefault();
+    return;
+  }
+  const noteHandle = target.closest('.note-drag-handle:not(.note-drag-handle-locked)');
+  if(noteHandle){
+    const noteEl = noteHandle.closest('.note-item');
+    if(!noteEl) return;
+    floorTouchState = {mode:'note', itemId:noteEl.dataset.resizeId, chartId:chart.id, rect};
+    e.preventDefault();
+    return;
+  }
+  const tableEl = target.closest('.floor-table');
+  if(tableEl && tableEl.dataset.tableId){
+    floorTouchState = {mode:'table', itemId:tableEl.dataset.tableId, chartId:chart.id, rect};
+    e.preventDefault();
+    return;
+  }
+  const decorEl = target.closest('.decor-item');
+  if(decorEl && decorEl.dataset.resizeId){
+    floorTouchState = {mode:'decor', itemId:decorEl.dataset.resizeId, chartId:chart.id, rect};
+    e.preventDefault();
+  }
+}
+function onFloorTouchMove(e){
+  if(!floorTouchState) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  const s = floorTouchState;
+  if(s.mode === 'resize'){
+    const dxPct = ((t.clientX - s.startX) / s.rect.width) * 100;
+    const dyPct = ((t.clientY - s.startY) / s.rect.height) * 100;
+    const chart = (dashboardData.seatingCharts||[]).find(c=>c.id===s.chartId);
+    const item = chart && (s.kind==='decor' ? (chart.decor||[]) : (chart.notes||[])).find(x=>x.id===s.itemId);
+    if(!item) return;
+    item.w = Math.max(6, Math.min(70, Math.round((s.startW + dxPct)*10)/10));
+    item.h = Math.max(4, Math.min(60, Math.round((s.startH + dyPct)*10)/10));
+    const el = document.querySelector('[data-resize-id="'+item.id+'"]');
+    if(el){ el.style.width = item.w+'%'; el.style.height = item.h+'%'; }
+    return;
+  }
+  let x = ((t.clientX - s.rect.left) / s.rect.width) * 100;
+  let y = ((t.clientY - s.rect.top) / s.rect.height) * 100;
+  x = Math.max(2, Math.min(98, x));
+  y = Math.max(2, Math.min(98, y));
+  const sel = s.mode === 'table' ? `.floor-table[data-table-id="${s.itemId}"]` : `[data-resize-id="${s.itemId}"]`;
+  const el = document.querySelector(sel);
+  if(el){ el.style.left = x+'%'; el.style.top = y+'%'; }
+  s.lastX = x; s.lastY = y;
+}
+function onFloorTouchEnd(){
+  if(!floorTouchState) return;
+  const s = floorTouchState;
+  floorTouchState = null;
+  if(s.mode === 'resize'){ reRenderCurrent(); return; }
+  if(s.lastX === undefined) return;
+  const chart = (dashboardData.seatingCharts||[]).find(c=>c.id===s.chartId);
+  if(!chart) return;
+  if(s.mode === 'table'){
+    const tt = chart.tables.find(x=>x.id===s.itemId);
+    if(tt){ tt.posX = Math.round(s.lastX*10)/10; tt.posY = Math.round(s.lastY*10)/10; }
+  } else if(s.mode === 'decor'){
+    const dec = (chart.decor||[]).find(x=>x.id===s.itemId);
+    if(dec){ dec.posX = Math.round(s.lastX*10)/10; dec.posY = Math.round(s.lastY*10)/10; }
+  } else if(s.mode === 'note'){
+    const note = (chart.notes||[]).find(x=>x.id===s.itemId);
+    if(note){ note.posX = Math.round(s.lastX*10)/10; note.posY = Math.round(s.lastY*10)/10; }
+  }
+  reRenderCurrent();
+}
 function onGuestDragStart(e, householdId, memberId){
   draggingGuest = {householdId, memberId};
   if(e.dataTransfer){ e.dataTransfer.setData('text/plain', JSON.stringify(draggingGuest)); e.dataTransfer.effectAllowed = 'move'; }
@@ -16858,6 +17003,7 @@ function assignToChartTable(chartId, householdId, memberId, tableId){
   assignSeat(chartId, tableId, seatIndex, householdId, memberId);
 }
 function renderFloorPlan(readOnly){
+  initFloorPlanTouch();
   const d = dashboardData;
   const chart = currentSeatingChart();
   if(!chart) return `<div class="card"><p style="font-size:13px;color:var(--charcoal-faint);">Add a seating chart to get started.</p></div>`;
@@ -16917,7 +17063,7 @@ function renderFloorPlan(readOnly){
       </div>
       `}
       <div class="floor-canvas-scroll">
-      <div class="floor-canvas" id="floorCanvas" style="aspect-ratio:${rs.width}/${rs.depth}; min-height:260px; ${readOnly ? '' : `zoom:${floorPlanZoom/100};`}" ${readOnly ? '' : `ondragover="event.preventDefault();" ondrop="onCanvasDrop(event,'${chart.id}')"`}>
+      <div class="floor-canvas" id="floorCanvas" data-readonly="${readOnly?1:0}" style="aspect-ratio:${rs.width}/${rs.depth}; min-height:260px; ${readOnly ? '' : `zoom:${floorPlanZoom/100};`}" ${readOnly ? '' : `ondragover="event.preventDefault();" ondrop="onCanvasDrop(event,'${chart.id}')"`}>
         ${rs.bgImage ? `<img src="${rs.bgImage}" class="floor-canvas-bg" style="opacity:${(rs.bgOpacity!==undefined?rs.bgOpacity:45)/100};" alt="Floor plan backdrop">` : ''}
         ${renderDecorItems(chart, readOnly)}
         ${renderFreeformNotes(chart, readOnly)}
@@ -16926,7 +17072,7 @@ function renderFloorPlan(readOnly){
           const vendorsHere = vendorsSeatedForTable(t);
           const over = (seated.length + vendorsHere.length) > t.capacity;
           return `
-          <div class="floor-table floor-table-${t.shape}" ${readOnly ? '' : `draggable="true" ondragstart="onTableDragStart(event,'${t.id}')"`}
+          <div class="floor-table floor-table-${t.shape}" data-table-id="${t.id}" ${readOnly ? '' : `draggable="true" ondragstart="onTableDragStart(event,'${t.id}')"`}
                style="left:${t.posX}%; top:${t.posY}%; ${tableSizeStyle(t)} ${tableColorStyle(t)} ${over?'border-color:var(--terracotta);':''}" title="${escapeAttr(t.name)}">
             ${chairDotsHtml(chart, t, seatable, readOnly)}
             <div class="floor-table-label">

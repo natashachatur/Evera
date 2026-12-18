@@ -102,7 +102,18 @@
   .navlinks button[disabled]:hover{background:none;}
 
   .guest-bar{background:var(--green-deep); color:#fff; font-size:12.5px; padding:8px 24px; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;}
-  .guest-bar select{background:#fff; color:var(--charcoal); border:none; border-radius:6px; padding:4px 8px; font-size:12.5px; font-family:'Inter',sans-serif;}
+  .guest-bar select{background:#fff; color:var(--charcoal); border:none; border-radius:6px; padding:4px 8px; font-size:12.5px; font-family:'Inter',sans-serif; max-width:220px; text-overflow:ellipsis;}
+  #guestEventNote{max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  /* v1.98.0 mobile pass: the guest-select dropdown sizes to its widest option (a full household
+     name) regardless of flex-wrap on its row, which pushed the whole page into horizontal scroll
+     on every view at phone widths (confirmed via a real-viewport audit). Capping its width here
+     lets the native control truncate instead of forcing the page wider — nothing is removed, the
+     full name is still in the <option> and in the native dropdown list when opened. */
+  @media (max-width:480px){
+    .guest-bar{padding:8px 14px;}
+    .guest-bar select{max-width:130px;}
+    #guestEventNote{max-width:90px;}
+  }
 
   .wrap{max-width:1080px; margin:0 auto; padding:calc(48px*var(--space-unit)) 24px calc(90px*var(--space-unit));}
   .view{display:none;}
