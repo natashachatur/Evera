@@ -400,10 +400,72 @@ exports.submitGuestRsvp = onCall({ region: 'us-central1' }, async (request) => {
   });
 });
 
+/* ================== v1.99.0 — Team Bride/Groom real portal logins: survey write-back ==================
+   A real wedding-party-member account (see index.html's buildPartyPortalData/everaFirebase
+   partyPortal methods for the full feature) can never write to weddings/{weddingUid} directly —
+   the Firestore security rules lock that document to the owner/planner/admin only, which is
+   exactly what makes a member's own read document (weddings/{weddingUid}/partyPortals/{uid}) a
+   REAL security boundary rather than just a client-side UI choice: nothing outside that one
+   narrow document was ever made readable to them. But their own "get to know you" survey answers
+   still need to land in the couple's own record (so they show up in the couple's Wedding Party
+   page, Lookbook, attire planning, etc.), not just in their own read-only copy — this callable is
+   the one narrow, server-validated gate for that, the same shape as submitGuestRsvp above, just
+   for a signed-in caller (a linked member) instead of an anonymous one (a guest). */
+function validateMemberSurveySubmission(data){
+  const { weddingUid, memberId, survey } = data || {};
+  if (!weddingUid || typeof weddingUid !== 'string') throw new HttpsError('invalid-argument', 'Missing wedding account.');
+  if (!memberId || typeof memberId !== 'string') throw new HttpsError('invalid-argument', 'Missing wedding party member.');
+  if (!survey || typeof survey !== 'object' || Array.isArray(survey)) throw new HttpsError('invalid-argument', 'Missing survey answers.');
+  // A JSON round-trip both strips anything Firestore would reject outright (undefined, functions)
+  // and gives a hard ceiling on shape/size via a plain string-length check — a survey is a flat-
+  // ish object of short strings/arrays the client UI already bounds, but this is the one place
+  // that's actually enforced server-side, same spirit as MAX_RSVP_NOTE_LENGTH above.
+  const cleanSurvey = JSON.parse(JSON.stringify(survey));
+  const MAX_SURVEY_JSON_LENGTH = 20000;
+  if (JSON.stringify(cleanSurvey).length > MAX_SURVEY_JSON_LENGTH) {
+    throw new HttpsError('invalid-argument', 'That survey is too large to save.');
+  }
+  return { weddingUid, memberId, survey: cleanSurvey };
+}
+
+exports.submitPartyMemberSurvey = onCall({ region: 'us-central1' }, async (request) => {
+  requireSignedIn(request);
+  const { weddingUid, memberId, survey } = validateMemberSurveySubmission(request.data);
+
+  const db = admin.firestore();
+  // Defense in depth: never trust the client's own claimed weddingUid/memberId — confirm this
+  // signed-in uid really is linked to exactly this wedding/member before writing anything.
+  const accessSnap = await db.collection('partyMemberAccess').doc(request.auth.uid).get();
+  if (!accessSnap.exists) throw new HttpsError('permission-denied', "This account isn't linked to a wedding party portal.");
+  const access = accessSnap.data();
+  if (access.weddingUid !== weddingUid || access.memberId !== memberId) {
+    throw new HttpsError('permission-denied', "This account can't update that member's survey.");
+  }
+
+  const weddingRef = db.collection('weddings').doc(weddingUid);
+  const portalRef = weddingRef.collection('partyPortals').doc(request.auth.uid);
+
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(weddingRef);
+    if (!snap.exists) throw new HttpsError('not-found', "We couldn't find that wedding.");
+    const wedding = snap.data();
+    const party = Array.isArray(wedding.weddingParty) ? wedding.weddingParty : [];
+    const m = party.find(x => x.id === memberId);
+    if (!m) throw new HttpsError('not-found', "We couldn't find your wedding party record.");
+    m.survey = survey;
+    tx.update(weddingRef, { weddingParty: party, updatedAt: Date.now() });
+    // Keeps this member's own read-back instantly consistent, without waiting for the couple's
+    // next save to re-sync it (see the sync loop in index.html's finishWeddingSave).
+    tx.set(portalRef, { survey, updatedAt: Date.now() }, { merge: true });
+    return { ok: true };
+  });
+});
+
 // Exported for functions/test/send.test.js only — Firebase's deploy step only picks up exports
 // that are actual CloudFunction objects (the onCall-wrapped exports above), so these plain
 // functions are simply ignored at deploy time, not shipped as extra endpoints.
 exports._internal = {
   validateSendRequest, sendEmailBatch, sendSmsBatch, makeTwilioEmailClient, textToSimpleHtml, sanitizeEmailHtml, MAX_RECIPIENTS_PER_CALL, TWILIO_EMAIL_API_URL,
-  validateRsvpSubmission, householdInvitedEventIdsServer, isMemberExcludedFromEventServer, recomputeHouseholdRsvpStatusServer
+  validateRsvpSubmission, householdInvitedEventIdsServer, isMemberExcludedFromEventServer, recomputeHouseholdRsvpStatusServer,
+  validateMemberSurveySubmission
 };

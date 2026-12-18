@@ -200,6 +200,11 @@
   /* ---- Planner Home (v1.63.0) ---- */
   .planner-home-top{display:flex; align-items:center; justify-content:space-between; padding:26px 40px; border-bottom:1px solid var(--line);}
   .planner-home-wrap{max-width:980px; margin:0 auto; padding:36px 24px 80px;}
+  /* v1.99.0 — the real, signed-in Team Bride/Groom member portal (not the couple-side preview
+     overlay, which reuses .portal-frame/.portal-overlay above at a fixed 400px modal width). This
+     is a full page, so .portal-frame gets an inline max-width override in renderMemberPortalHome()
+     and this wrapper gives it a real page background instead of sitting on bare white. */
+  .member-portal-wrap{min-height:100vh; background:var(--ivory-deep); padding:40px 16px 80px;}
   .planner-couple-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:16px; margin-top:18px;}
   .planner-couple-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm); padding:20px 16px; text-align:center; cursor:pointer; transition:all .15s ease;}
   .planner-couple-card:hover{border-color:var(--green); box-shadow:0 4px 14px rgba(0,0,0,0.06);}
@@ -2428,6 +2433,15 @@
   <div class="planner-home-wrap" id="adminDashboardBody"><!-- injected by renderAdminDashboard() --></div>
 </section>
 
+<!-- ============ TEAM BRIDE/GROOM MEMBER PORTAL (v1.99.0) — a real, signed-in wedding-party
+     member's own view. Distinct from the couple-side "Preview Their Portal" simulation
+     (#portalOverlay above), which only ever shows the COUPLE their own live data filtered
+     client-side. This account never loads the couple's wedding record at all — see
+     routeSignedInUser's partyMember branch and buildPartyPortalData's comment. ============ -->
+<section id="view-member-portal" class="view">
+  <div class="member-portal-wrap" id="memberPortalBody"><!-- injected by renderMemberPortalHome() --></div>
+</section>
+
 <!-- ============ APP SHELL ============ -->
 <div id="view-app" class="view">
   <div class="sb-scrim" id="sbScrim" onclick="toggleSidebar(false)"></div>
@@ -2494,6 +2508,8 @@
 <div class="item-overlay" id="guestImportOverlay" onclick="if(event.target===this) cancelGuestImport();"><!-- injected --></div>
 <input type="file" id="guestImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleGuestImportFileInput(event)">
 <div class="item-overlay item-overlay-right" id="pendingRsvpDrawerOverlay" onclick="if(event.target===this) closePendingRsvpDrawer();"><!-- injected --></div>
+<!-- v1.99.0 — Team Bride/Groom real portal logins: one-time "here's their temp password" modal -->
+<div class="item-overlay" id="portalLoginCreatedOverlay" onclick="if(event.target===this) closePortalLoginCreatedModal();"><!-- injected --></div>
 <div id="printArea"><!-- injected for print/export views --></div>
 
 <!-- ============ UNDO TOAST (v1.49.0) ============ -->
@@ -2644,6 +2660,19 @@ const MODULE_INFO = {
    CURRENT_VERSION always matches CHANGELOG[0].version, which should
    match the most recent git tag (vX.Y.Z) once that batch is pushed. */
 const CHANGELOG = [
+  {
+    version:'1.99.0', date:'2026-12-18',
+    title:'Team Bride/Groom portal logins — a real, signed-in view for wedding party members',
+    items:[
+      'Natasha\'s own next priority after mobile responsiveness. Until now, "Preview Their Portal" on a Wedding Party member\'s page was always a simulation the couple ran on themselves — never a real account a member could sign into. This adds a real one: from a member\'s detail page, "Create Portal Login" generates them a real sign-in (same page you use, their own email + a one-time temp password), and they land on their own portal — never on your dashboard.',
+      'Scoped with Natasha directly before building: real individual logins (not a lightweight unauthenticated link), restricted — by wedding side — on messages/broadcasts and surprise-sensitive planning (bach/bachelorette). Explicitly NOT full wedding data — budget, the guest list, and vendors were never part of a member\'s view in the first place, simulated or real.',
+      'This is enforced server-side, not just hidden in the UI: a linked member\'s account only ever reads one small, separate document built just for them (their own events, tasks, attire, travel, side-filtered messages, and their own bach/bachelorette if they\'re attending one) — it never has read access to your actual wedding record at all, so even a direct database query from outside the app couldn\'t reach your budget or guest list through their account. Their "get to know you" survey answers write back to your record through a separate, validated server function, the same way a guest\'s RSVP already does, since their account has no direct write access to your data either.',
+      'Kept in sync automatically: any time you save (add a task, move them to a different side, add a broadcast), their portal view updates right along with it. A forgotten password gets a real reset email, the same as your own sign-in.',
+      'Tested: a new 32-check Playwright suite covering the data backfill, side/attendee-based filtering (confirmed a message or bach/bachelorette event addressed to the other side never reaches this member), every state of the Portal Login card, the real portal page rendering correctly from only its own narrow data, the survey form writing to the right place, and a graceful inline error (not a crash) if the connection is down when creating a login. A real mobile-overflow bug was caught and fixed in review (the new portal page ran 41px past a 375px phone screen) before this shipped. New Cloud Function test file for the survey write-back validator (8 checks). Full existing regression suite re-run clean (same two pre-existing non-issues noted in v1.98.0, nothing new).',
+      'Also, by request: the Delete Account screen now offers to export your guest list\'s mailing addresses first, in case you want them later for thank-you cards or holiday cards — reuses the same CSV export already on the Guest List page, only shown when you actually have guests saved.',
+      'Requires one manual step on the live site: a new Cloud Function (submitPartyMemberSurvey) needs deploying, and new Firestore security rules — exact text given to Natasha alongside this release, never applied directly.'
+    ]
+  },
   {
     version:'1.98.0', date:'2026-12-18',
     title:'Mobile responsiveness — the admin app and guest website now work on a phone',
@@ -5377,6 +5406,28 @@ async function routeSignedInUser(uid){
     refreshPlannerHomeData();
     return;
   }
+  // v1.99.0: a real, signed-in Team Bride/Groom member — checked after planner (mutually
+  // exclusive account kinds; a given uid is never both) and before defaulting to couple, since a
+  // member's uid was never used to create a weddings/{uid} record of their own. This account
+  // never loads the couple's wedding record at all — only its own narrow partyPortals document
+  // (see buildPartyPortalData's comment, and the everaFirebase partyPortal methods).
+  let partyAccess = null;
+  try{
+    if(window.everaFirebase.lookupPartyMemberAccess) partyAccess = await window.everaFirebase.lookupPartyMemberAccess(uid);
+  } catch(err){ console.error('Failed to check for a wedding party portal link', err); }
+  if(partyAccess){
+    currentAccountType = 'partyMember';
+    activeViewedWeddingUid = null;
+    try{
+      partyPortalData = await window.everaFirebase.loadPartyPortal(partyAccess.weddingUid, uid);
+    } catch(err){
+      console.error('Failed to load your wedding party portal', err);
+      partyPortalData = null;
+    }
+    goTo('member-portal');
+    document.getElementById('memberPortalBody').innerHTML = renderMemberPortalHome();
+    return;
+  }
   currentAccountType = 'couple';
   activeViewedWeddingUid = null;
   dashboardData = normalizeDashboardData(defaultDashboardData());
@@ -5913,6 +5964,7 @@ function handleSignOut(){
   currentAccountType = 'couple';
   plannerRecord = null;
   activeViewedWeddingUid = null;
+  partyPortalData = null; // v1.99.0 — don't let a signed-out member's portal data linger in memory
   goTo('landing');
 }
 /* ==================================================================
@@ -6003,11 +6055,23 @@ function closeDeleteAccountModal(){
 }
 function renderDeleteAccountModal(){
   const email = currentUser ? currentUser.email : '';
+  // v1.99.0 — Natasha's own request: someone about to delete their account still has every
+  // reason to want their guest mailing addresses afterward (thank-you cards now, holiday cards
+  // for years after) — this reuses the existing Guest List mailing-address export (exportMailingList,
+  // the same CSV behind "Export Mailing List" in Guest Management) so there's no second export
+  // path to maintain. Only shown when there's actually a guest list to export.
+  const householdCount = (dashboardData.guestHouseholds||[]).length;
   return `
     <div class="item-modal">
       <button class="im-close" onclick="closeDeleteAccountModal()">✕</button>
       <div class="eyebrow" style="color:var(--terracotta);">Delete Account</div>
       <h3 style="margin-top:4px;">This can't be undone</h3>
+      ${householdCount ? `
+      <div class="portal-card" style="background:var(--green-tint); border-color:var(--champagne-light); margin:12px 0;">
+        <div class="pc-title">Want your guest list before you go?</div>
+        <div class="pc-sub">Export your mailing addresses now — handy to have later for thank-you cards or holiday cards. This won't be available once your account is deleted.</div>
+        <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="exportMailingList()">⬇ Export Mailing List (CSV)</button>
+      </div>` : ''}
       <p class="detail-hint detail-hint-alert" style="margin-top:0;">Deleting your account permanently removes your entire saved wedding — every event, guest, vendor, budget line, and everything else — along with your sign-in. There's no undo and no recovery once this is done.</p>
       <div class="field-cell" style="margin-top:14px;">
         <label>Type your email (${escapeHtml(email)}) to confirm</label>
@@ -6116,6 +6180,24 @@ async function finishWeddingSave(targetUid){
     await window.everaFirebase.savePublicWeddingSite(targetUid, buildWeddingWebsiteExport());
   } catch(err){
     console.warn('Could not sync the public wedding site (this does not affect your saved data)', err);
+  }
+  // v1.99.0: keep every linked Team Bride/Groom member's own narrow portal document current —
+  // same "re-sync a separate, narrower document on every save" pattern as publicWeddingSite just
+  // above. A member's own survey submission goes through submitPartyMemberSurvey (a Cloud
+  // Function — see functions/index.js), which writes the canonical copy straight into THIS
+  // couple's own weddings/{uid} record, so it's authoritative the moment it's submitted — never
+  // lost. The one edge case worth naming: if the couple already has this tab open with an older
+  // in-memory survey answer for that same member when this sync loop next runs, buildPartyPortalData
+  // below will briefly re-derive that member's OWN read-back copy from this tab's stale survey —
+  // cosmetic and self-correcting (their next load picks up the real answer), same class of
+  // staleness the v1.86.1 multi-tab guard already tolerates elsewhere, not a data-loss case.
+  const linkedMembers = (dashboardData.weddingParty || []).filter(m => m.linkedUid);
+  if(linkedMembers.length && typeof window.everaFirebase.savePartyPortal === 'function'){
+    await Promise.all(linkedMembers.map(m => {
+      const portalData = buildPartyPortalData(m, dashboardData, targetUid);
+      return window.everaFirebase.savePartyPortal(targetUid, m.linkedUid, portalData)
+        .catch(err => console.warn(`Could not sync ${m.name}'s portal (this does not affect your saved data)`, err));
+    }));
   }
 }
 let weddingSaveTimer = null;
@@ -6461,6 +6543,15 @@ function normalizeDashboardData(d){
       Object.keys(defaults).forEach(k=>{ if(m.survey[k]===undefined) m.survey[k] = defaults[k]; });
       if(!Array.isArray(m.survey.professionalServices) || m.survey.professionalServices.length<4) m.survey.professionalServices = ['','','',''];
     }
+    // v1.99.0: real Team Bride/Groom portal logins (New Request #88b). m.linkedUid is the
+    // member's OWN Firebase Auth uid once the couple creates their portal login (null means
+    // no real login exists yet — "Preview Their Portal" still works either way, since that's
+    // always been a couple-side simulation). portalCreatedAt is display-only, for "created on…"
+    // in the Wedding Party detail page. See buildPartyPortalData() and the everaFirebase
+    // partyPortal methods for how a linked member's own narrow, side-filtered view document
+    // gets kept in sync with this record on every save.
+    if(m.linkedUid===undefined) m.linkedUid = null;
+    if(m.portalCreatedAt===undefined) m.portalCreatedAt = null;
   });
   // v1.55.0: link-based dress/suit voting — one vote set per attire-uniform group.
   if(!d.attireVoting || typeof d.attireVoting!=='object') d.attireVoting = {};
@@ -13870,6 +13961,18 @@ function renderPartyMemberDetail(id){
     </p>
     <p style="font-size:12px;color:var(--charcoal-faint);margin-top:4px;">Headshots upload here or from the member's own survey, and carry through to Contacts, the Lookbook, and the Wedding Party section of your Website.</p>
 
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-head"><h4>Portal Login</h4></div>
+      ${m.linkedUid ? `
+        <p class="d-sub">✓ ${escapeHtml(m.name.split(' ')[0])} has a real sign-in${m.portalCreatedAt ? ` (created ${escapeHtml(fmtDateLabel(isoFromDate(new Date(m.portalCreatedAt))))})` : ''} — separate from the preview above, they sign in themselves at the same page you do, and land on their own portal (their events, tasks, attire, travel, side-filtered messages and bach/bachelorette, and their survey). They never see budget, guests, or vendors.</p>
+        <button class="btn btn-outline btn-sm" onclick="resetPartyMemberPortalPassword('${m.id}')">Send Password Reset</button>
+      ` : `
+        <p class="d-sub">Give ${escapeHtml(m.name.split(' ')[0])} their own real sign-in — unlike "Preview Their Portal" above (which only simulates their view for you), this creates a real account they can log into themselves.${m.email ? '' : ` Add their email first — fill it in on their survey, or link them to a Guest List entry above.`}</p>
+        <button id="createPortalLoginBtn" class="btn btn-solid btn-sm" ${m.email ? '' : 'disabled'} onclick="createPartyMemberPortalLogin('${m.id}')">Create Portal Login</button>
+      `}
+      <p id="portalLoginMsg" class="detail-hint" style="display:none; margin-top:8px;"></p>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <div class="card-head"><h4>Relevant Events</h4></div>
@@ -14668,17 +14771,23 @@ function closePortalPreview(){
   document.getElementById('portalOverlay').classList.remove('open');
 }
 /* ---- wedding-party "get to know you" survey — filled in from the member's own portal ---- */
-function surveyInputField(memberId, field, label, value, placeholder){
-  return `<div class="survey-field"><label>${escapeHtml(label)}</label><input type="text" value="${escapeAttr(value||'')}" placeholder="${escapeAttr(placeholder||'')}" onchange="updateMemberSurveyField('${memberId}','${field}',this.value)"></div>`;
+// v1.99.0: every survey field helper below takes an optional trailing `handler` function name
+// (defaults preserved exactly, so every existing call site — the couple-side "Preview Their
+// Portal" simulation — behaves identically). This lets the REAL, signed-in Team Bride/Groom
+// portal (renderRealMemberPortalSurvey, further down) reuse this exact markup/section structure
+// against its own handler functions that write to partyPortalData instead of live dashboardData,
+// rather than forking a second copy of this form that would silently drift from this one.
+function surveyInputField(memberId, field, label, value, placeholder, handler){
+  return `<div class="survey-field"><label>${escapeHtml(label)}</label><input type="text" value="${escapeAttr(value||'')}" placeholder="${escapeAttr(placeholder||'')}" onchange="${handler||'updateMemberSurveyField'}('${memberId}','${field}',this.value)"></div>`;
 }
-function surveyTextareaField(memberId, field, label, value, placeholder){
-  return `<div class="survey-field"><label>${escapeHtml(label)}</label><textarea placeholder="${escapeAttr(placeholder||'')}" onchange="updateMemberSurveyField('${memberId}','${field}',this.value)">${escapeHtml(value||'')}</textarea></div>`;
+function surveyTextareaField(memberId, field, label, value, placeholder, handler){
+  return `<div class="survey-field"><label>${escapeHtml(label)}</label><textarea placeholder="${escapeAttr(placeholder||'')}" onchange="${handler||'updateMemberSurveyField'}('${memberId}','${field}',this.value)">${escapeHtml(value||'')}</textarea></div>`;
 }
-function surveyRadioRow(memberId, field, options, current){
-  return `<div class="survey-radio-row">${options.map(opt=>`<label><input type="radio" name="rg-${memberId}-${field}" value="${escapeAttr(opt)}" ${current===opt?'checked':''} onchange="updateMemberSurveyField('${memberId}','${field}',this.value)">${escapeHtml(opt)}</label>`).join('')}</div>`;
+function surveyRadioRow(memberId, field, options, current, handler){
+  return `<div class="survey-radio-row">${options.map(opt=>`<label><input type="radio" name="rg-${memberId}-${field}" value="${escapeAttr(opt)}" ${current===opt?'checked':''} onchange="${handler||'updateMemberSurveyField'}('${memberId}','${field}',this.value)">${escapeHtml(opt)}</label>`).join('')}</div>`;
 }
-function surveyNumberedList(memberId, field, values, placeholder){
-  return `<div class="survey-field"><label>What would you like to get done professionally for the ceremony?</label><div class="survey-numbered-list">${values.map((v,i)=>`<div class="snl-row"><span class="snl-num">${i+1}.</span><input type="text" value="${escapeAttr(v||'')}" placeholder="${escapeAttr(placeholder||'')}" onchange="updateSurveyListField('${memberId}','${field}',${i},this.value)"></div>`).join('')}</div></div>`;
+function surveyNumberedList(memberId, field, values, placeholder, handler){
+  return `<div class="survey-field"><label>What would you like to get done professionally for the ceremony?</label><div class="survey-numbered-list">${values.map((v,i)=>`<div class="snl-row"><span class="snl-num">${i+1}.</span><input type="text" value="${escapeAttr(v||'')}" placeholder="${escapeAttr(placeholder||'')}" onchange="${handler||'updateSurveyListField'}('${memberId}','${field}',${i},this.value)"></div>`).join('')}</div></div>`;
 }
 // v1.91.1 — renamed from updateSurveyField to updateMemberSurveyField. A second, unrelated
 // function also named updateSurveyField(id, field, val) exists further down for RSVP Surveys
@@ -14700,8 +14809,8 @@ function updateMemberSurveyField(memberId, field, val){
 }
 /* v1.56.0: the couple's own open-ended questions (dashboardData.partyCustomSurveyQuestions) answer
    into m.survey.customAnswers, keyed by question id, rather than a fixed field name. */
-function surveyCustomInputField(memberId, qid, label, value){
-  return `<div class="survey-field"><label>${escapeHtml(label)}</label><input type="text" value="${escapeAttr(value||'')}" onchange="updateSurveyCustomField('${memberId}','${qid}',this.value)"></div>`;
+function surveyCustomInputField(memberId, qid, label, value, handler){
+  return `<div class="survey-field"><label>${escapeHtml(label)}</label><input type="text" value="${escapeAttr(value||'')}" onchange="${handler||'updateSurveyCustomField'}('${memberId}','${qid}',this.value)"></div>`;
 }
 function updateSurveyCustomField(memberId, qid, val){
   const m = dashboardData.weddingParty.find(x=>x.id===memberId);
@@ -14728,74 +14837,80 @@ function refreshPortalPreviewIfOpen(memberId){
   const overlay = document.getElementById('portalOverlay');
   if(overlay && overlay.classList.contains('open')) overlay.innerHTML = renderPortalPreview(memberId);
 }
-function renderMemberSurveyBlock(m){
+function renderMemberSurveyBlock(m, opts){
   if(!m.survey) return '';
   const s = m.survey;
+  // v1.99.0: opts lets the real, signed-in member portal reuse this exact form against its own
+  // handler functions (writing to partyPortalData, not live dashboardData) — see the handler
+  // comment on surveyInputField et al. Every existing call site passes no opts, so the couple-side
+  // "Preview Their Portal" simulation's behavior is unchanged.
+  const o = opts || {};
+  const h = o.handler, ch = o.customHandler, lh = o.listHandler, sh = o.submitHandler || 'submitSurvey';
   return `
     <h4>Your Survey ${s.completed?'<span class="pill pill-ok" style="margin-left:8px;">Submitted</span>':'<span class="pill pill-warn" style="margin-left:8px;">Please complete</span>'}</h4>
     <div class="portal-card" style="padding:18px;">
       <div class="survey-section">
         <div class="survey-section-title">Section 1 — Bridal Party</div>
         <div class="survey-section-sub">A quick get-to-know-you (even better)! Getting your preliminary thoughts and preferences.</div>
-        <div class="survey-field"><label>Upload a headshot (for the wedding website)</label>
+        ${o.hideHeadshotUpload ? '' : `<div class="survey-field"><label>Upload a headshot (for the wedding website)</label>
           <div class="avatar-upload-wrap" style="display:inline-block;">
             <div class="pm-avatar" style="width:64px;height:64px;font-size:20px;">${avatarInner(m)}</div>
             <input type="file" accept="image/*" onchange="handleMemberPhotoUpload('${m.id}',event); refreshPortalPreviewIfOpen('${m.id}')">
           </div>
-        </div>
+        </div>`}
         <div class="field-grid">
-          ${surveyInputField(m.id,'firstName','First Name',s.firstName)}
-          ${surveyInputField(m.id,'lastName','Last Name',s.lastName)}
-          ${surveyInputField(m.id,'middleInitial','Middle Initial',s.middleInitial)}
-          ${surveyInputField(m.id,'email','Email Address',s.email)}
+          ${surveyInputField(m.id,'firstName','First Name',s.firstName,null,h)}
+          ${surveyInputField(m.id,'lastName','Last Name',s.lastName,null,h)}
+          ${surveyInputField(m.id,'middleInitial','Middle Initial',s.middleInitial,null,h)}
+          ${surveyInputField(m.id,'email','Email Address',s.email,null,h)}
         </div>
-        ${dashboardData.partySurveyQuestionsEnabled.team ? `<div class="survey-field"><label>Team Bride or Team Groom?</label>${surveyRadioRow(m.id,'team',['Team Bride','Team Groom'],s.team)}</div>` : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.bestGift ? surveyInputField(m.id,'bestGift',"Best gift you've ever received?",s.bestGift) : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.starbucksOrder ? surveyInputField(m.id,'starbucksOrder',"If you drink Starbucks, what's your order? (optional)",s.starbucksOrder) : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.favoriteBeverage ? surveyInputField(m.id,'favoriteBeverage','Favourite alcoholic or non-alcoholic beverage',s.favoriteBeverage) : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.favoriteSnack ? surveyInputField(m.id,'favoriteSnack','Favourite snack',s.favoriteSnack) : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.dancefloorSong ? surveyInputField(m.id,'dancefloorSong',"Favourite song that'll get you on the dance floor!",s.dancefloorSong) : ''}
-        ${dashboardData.partySurveyQuestionsEnabled.allergies ? surveyInputField(m.id,'allergies','Any allergies we should know about?',s.allergies) : ''}
-        ${(dashboardData.partyCustomSurveyQuestions||[]).map(q=>surveyCustomInputField(m.id, q.id, q.label, (s.customAnswers||{})[q.id])).join('')}
+        ${dashboardData.partySurveyQuestionsEnabled.team ? `<div class="survey-field"><label>Team Bride or Team Groom?</label>${surveyRadioRow(m.id,'team',['Team Bride','Team Groom'],s.team,h)}</div>` : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.bestGift ? surveyInputField(m.id,'bestGift',"Best gift you've ever received?",s.bestGift,null,h) : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.starbucksOrder ? surveyInputField(m.id,'starbucksOrder',"If you drink Starbucks, what's your order? (optional)",s.starbucksOrder,null,h) : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.favoriteBeverage ? surveyInputField(m.id,'favoriteBeverage','Favourite alcoholic or non-alcoholic beverage',s.favoriteBeverage,null,h) : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.favoriteSnack ? surveyInputField(m.id,'favoriteSnack','Favourite snack',s.favoriteSnack,null,h) : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.dancefloorSong ? surveyInputField(m.id,'dancefloorSong',"Favourite song that'll get you on the dance floor!",s.dancefloorSong,null,h) : ''}
+        ${dashboardData.partySurveyQuestionsEnabled.allergies ? surveyInputField(m.id,'allergies','Any allergies we should know about?',s.allergies,null,h) : ''}
+        ${(dashboardData.partyCustomSurveyQuestions||[]).map(q=>surveyCustomInputField(m.id, q.id, q.label, (s.customAnswers||{})[q.id], ch)).join('')}
       </div>
       ${m.partyGroup==='Bridesmaids' ? `
       <div class="survey-section">
         <div class="survey-section-title">Section 2 — Bridesmaids</div>
         <div class="survey-section-sub">Note: there are two different ceremonies we'll be arranging outfits for — wear what you'd like to the Reception.</div>
-        <div class="survey-field"><label>Do you prefer long sleeves or short sleeves for casual wear?</label>${surveyRadioRow(m.id,'sleevePreference',['Long sleeves','Short sleeves','Other'],s.sleevePreference)}</div>
-        ${surveyInputField(m.id,'sleeveOther','If Other:',s.sleeveOther)}
+        <div class="survey-field"><label>Do you prefer long sleeves or short sleeves for casual wear?</label>${surveyRadioRow(m.id,'sleevePreference',['Long sleeves','Short sleeves','Other'],s.sleevePreference,h)}</div>
+        ${surveyInputField(m.id,'sleeveOther','If Other:',s.sleeveOther,null,h)}
         <div class="field-grid">
-          ${surveyInputField(m.id,'topSize','Top Size',s.topSize)}
-          ${surveyInputField(m.id,'bottomSize','Bottom Size',s.bottomSize)}
+          ${surveyInputField(m.id,'topSize','Top Size',s.topSize,null,h)}
+          ${surveyInputField(m.id,'bottomSize','Bottom Size',s.bottomSize,null,h)}
         </div>
-        <div class="survey-field"><label>What's your HONEST budget for a dress?</label>${surveyRadioRow(m.id,'dressBudget',['Under $100','$100–150','$150–200','$200–250','$250+','Other'],s.dressBudget)}</div>
-        ${surveyInputField(m.id,'dressBudgetOther','If Other:',s.dressBudgetOther)}
-        <div class="survey-field"><label>Dress Neckline Preferences</label>${surveyRadioRow(m.id,'necklinePreference',['V-neck','Sweetheart','Halter','Off-shoulder','One-shoulder','No preference','Other'],s.necklinePreference)}</div>
-        ${surveyInputField(m.id,'necklineOther','If Other:',s.necklineOther)}
-        ${surveyNumberedList(m.id,'professionalServices',s.professionalServices,'e.g. Hair, Makeup, Nails')}
-        ${surveyInputField(m.id,'avoidDates','Any important dates you want us to avoid next year?',s.avoidDates)}
-        ${surveyTextareaField(m.id,'bachIdeas','When it comes to the bachelorette, what do you have in mind?',s.bachIdeas)}
-        ${surveyInputField(m.id,'bachDestinationRecs','Any bachelorette destination recommendations? (optional)',s.bachDestinationRecs)}
-        <div class="survey-field"><label>How long would you be willing to travel for?</label>${surveyRadioRow(m.id,'travelDuration',['A day','A weekend (2–3 days)','A long weekend (4 days)','A week','Other'],s.travelDuration)}</div>
-        ${surveyInputField(m.id,'travelDurationOther','If Other:',s.travelDurationOther)}
-        <div class="survey-field"><label>Would you be open to a joint bach/bachelorette?</label>${surveyRadioRow(m.id,'openToJointBach',['Yes','No','Maybe','Other'],s.openToJointBach)}</div>
-        ${surveyInputField(m.id,'openToJointBachOther','If Other:',s.openToJointBachOther)}
-        ${surveyTextareaField(m.id,'otherNotes',"Anything else you'd like to let us know? (optional)",s.otherNotes)}
+        <div class="survey-field"><label>What's your HONEST budget for a dress?</label>${surveyRadioRow(m.id,'dressBudget',['Under $100','$100–150','$150–200','$200–250','$250+','Other'],s.dressBudget,h)}</div>
+        ${surveyInputField(m.id,'dressBudgetOther','If Other:',s.dressBudgetOther,null,h)}
+        <div class="survey-field"><label>Dress Neckline Preferences</label>${surveyRadioRow(m.id,'necklinePreference',['V-neck','Sweetheart','Halter','Off-shoulder','One-shoulder','No preference','Other'],s.necklinePreference,h)}</div>
+        ${surveyInputField(m.id,'necklineOther','If Other:',s.necklineOther,null,h)}
+        ${surveyNumberedList(m.id,'professionalServices',s.professionalServices,'e.g. Hair, Makeup, Nails',lh)}
+        ${surveyInputField(m.id,'avoidDates','Any important dates you want us to avoid next year?',s.avoidDates,null,h)}
+        ${surveyTextareaField(m.id,'bachIdeas','When it comes to the bachelorette, what do you have in mind?',s.bachIdeas,null,h)}
+        ${surveyInputField(m.id,'bachDestinationRecs','Any bachelorette destination recommendations? (optional)',s.bachDestinationRecs,null,h)}
+        <div class="survey-field"><label>How long would you be willing to travel for?</label>${surveyRadioRow(m.id,'travelDuration',['A day','A weekend (2–3 days)','A long weekend (4 days)','A week','Other'],s.travelDuration,h)}</div>
+        ${surveyInputField(m.id,'travelDurationOther','If Other:',s.travelDurationOther,null,h)}
+        <div class="survey-field"><label>Would you be open to a joint bach/bachelorette?</label>${surveyRadioRow(m.id,'openToJointBach',['Yes','No','Maybe','Other'],s.openToJointBach,h)}</div>
+        ${surveyInputField(m.id,'openToJointBachOther','If Other:',s.openToJointBachOther,null,h)}
+        ${surveyTextareaField(m.id,'otherNotes',"Anything else you'd like to let us know? (optional)",s.otherNotes,null,h)}
       </div>` : ''}
       ${m.partyGroup==='Groomsmen' ? `
       <div class="survey-section">
         <div class="survey-section-title">Section 3 — Groomsmen</div>
-        ${surveyInputField(m.id,'bachDestinationRecsGroom','Any bachelor party destination recommendations? (optional)',s.bachDestinationRecsGroom)}
-        <div class="survey-field"><label>How long would you be willing to travel for?</label>${surveyRadioRow(m.id,'travelDurationGroom',['A day','A weekend (2–3 days)','A long weekend (4 days)','A week','Other'],s.travelDurationGroom)}</div>
-        ${surveyInputField(m.id,'travelDurationGroomOther','If Other:',s.travelDurationGroomOther)}
-        <div class="survey-field"><label>Would you be open to a joint bach/bachelorette?</label>${surveyRadioRow(m.id,'openToJointBachGroom',['Yes','No','Maybe','Other'],s.openToJointBachGroom)}</div>
-        ${surveyInputField(m.id,'openToJointBachGroomOther','If Other:',s.openToJointBachGroomOther)}
-        ${surveyInputField(m.id,'avoidDatesGroom','Any important dates you want us to avoid next year?',s.avoidDatesGroom)}
-        <div class="survey-field"><label>What's your HONEST budget for a suit?</label>${surveyRadioRow(m.id,'suitBudget',['Under $200','$200–300','$300–400','$400–500','$500+','Other'],s.suitBudget)}</div>
-        ${surveyInputField(m.id,'suitBudgetOther','If Other:',s.suitBudgetOther)}
+        ${surveyInputField(m.id,'bachDestinationRecsGroom','Any bachelor party destination recommendations? (optional)',s.bachDestinationRecsGroom,null,h)}
+        <div class="survey-field"><label>How long would you be willing to travel for?</label>${surveyRadioRow(m.id,'travelDurationGroom',['A day','A weekend (2–3 days)','A long weekend (4 days)','A week','Other'],s.travelDurationGroom,h)}</div>
+        ${surveyInputField(m.id,'travelDurationGroomOther','If Other:',s.travelDurationGroomOther,null,h)}
+        <div class="survey-field"><label>Would you be open to a joint bach/bachelorette?</label>${surveyRadioRow(m.id,'openToJointBachGroom',['Yes','No','Maybe','Other'],s.openToJointBachGroom,h)}</div>
+        ${surveyInputField(m.id,'openToJointBachGroomOther','If Other:',s.openToJointBachGroomOther,null,h)}
+        ${surveyInputField(m.id,'avoidDatesGroom','Any important dates you want us to avoid next year?',s.avoidDatesGroom,null,h)}
+        <div class="survey-field"><label>What's your HONEST budget for a suit?</label>${surveyRadioRow(m.id,'suitBudget',['Under $200','$200–300','$300–400','$400–500','$500+','Other'],s.suitBudget,h)}</div>
+        ${surveyInputField(m.id,'suitBudgetOther','If Other:',s.suitBudgetOther,null,h)}
       </div>` : ''}
       <div style="margin-top:18px; text-align:right;">
-        <button class="btn btn-solid btn-sm" onclick="submitSurvey('${m.id}')">${s.completed?'Update Responses':'Submit Survey'}</button>
+        <button class="btn btn-solid btn-sm" onclick="${sh}('${m.id}')">${s.completed?'Update Responses':'Submit Survey'}</button>
       </div>
     </div>
   `;
@@ -14845,6 +14960,230 @@ function renderPortalPreview(id){
       </div>
     </div>
   `;
+}
+
+/* ================== v1.99.0 — Team Bride/Groom real portal logins (New Request #88) ==================
+   "Preview Their Portal" above has always been a SIMULATION the couple runs on themselves — it's
+   dashboardData, filtered client-side, shown in an overlay, with no separate account or
+   authentication involved. Natasha's explicit scoping for the real feature: real individual
+   sign-ins (not a lightweight unauthenticated link), restricted — by wedding side — on messages/
+   broadcasts and surprise-sensitive planning (bach/bachelorette) only. Explicitly NOT full wedding
+   data (guests, budget, vendors) — which was never part of a member's view anyway; compare
+   renderPortalPreview above, which never shows budget or guest data in the first place.
+
+   The design mirrors the existing "a signed-in planner creates a couple account" pattern
+   (createCoupleAccountAsPlanner) almost exactly, plus one more piece borrowed from
+   publicWeddingSites: a member's REAL account never loads weddings/{uid} at all. Instead:
+
+   - weddings/{weddingUid}/partyPortals/{memberUid} — a separate, deliberately narrow document
+     (built by buildPartyPortalData below) containing exactly what a member should ever see:
+     their own events/tasks/attire/travel, side-filtered broadcasts, and their own bach/
+     bachelorette (if they're an attendee), plus their own survey. Kept in sync on every wedding
+     save (see finishWeddingSave) for every member who has a real login. A member's account reads
+     ONLY this one document (keyed by their OWN uid) — so even a direct Firestore read attempt
+     outside the app's UI can't reach anything else in the wedding record, because nothing else
+     was ever copied there. The member may also WRITE back to this same document, but only the
+     `survey` field — enforced by the Firestore security rules (see the rules text Natasha was
+     given alongside this release), not just by this client code.
+   - partyMemberAccess/{uid} — a tiny lookup (mirrors emailDirectory) so routeSignedInUser can
+     tell "is this uid a wedding-party member, and if so which wedding/member" without needing to
+     read the wedding record itself.
+
+   m.linkedUid on a weddingParty member is null until the couple clicks "Create Portal Login" on
+   that member's own detail page — at that point a REAL Firebase Auth account is created (on the
+   isolated secondaryAuth instance, so the couple is never signed out of their own session — same
+   trick createCoupleAccountAsPlanner already relies on), a temp password is shown once, and the
+   member signs in at the exact same sign-in screen as everyone else. */
+function buildPartyPortalData(m, d, weddingUid){
+  const nextTasks = tasksForPartyMember(m).filter(t=>!t.done).slice(0,3).map(t=>({ title:t.title, dueDateISO:t.dueDateISO||null }));
+  const upcomingRaw = getUpcomingMilestones()[0] || null;
+  const upcoming = upcomingRaw ? { label:upcomingRaw.label, sub:upcomingRaw.sub||'', dateISO:upcomingRaw.dateISO } : null;
+  const myBroadcasts = (d.broadcasts||[]).filter(b=>b.audience==='All' || b.audience===m.side).slice(0,3)
+    .map(b=>({ message:b.message, date:b.date }));
+  const myBachRaw = (d.partyEvents||[]).find(b=>(b.attendees||[]).includes(m.id));
+  const myBach = myBachRaw ? { label:myBachRaw.label, date:myBachRaw.date, location:myBachRaw.location, organizer:myBachRaw.organizer } : null;
+  return {
+    weddingUid,
+    memberId: m.id,
+    memberName: m.name,
+    role: m.role,
+    side: m.side,
+    partyGroup: m.partyGroup,
+    partner1: partnerFirst('partner1'),
+    partner2: partnerFirst('partner2'),
+    upcoming,
+    broadcasts: myBroadcasts,
+    events: Array.isArray(m.events) ? m.events.slice() : [],
+    partyEvent: myBach,
+    tasks: nextTasks,
+    outfit: m.outfit || '',
+    attireStatus: m.attireStatus || 'pending',
+    hotel: m.hotel || '',
+    travel: m.travel || '',
+    survey: m.survey ? JSON.parse(JSON.stringify(m.survey)) : null,
+    updatedAt: Date.now()
+  };
+}
+let partyPortalLastCreatedCreds = { name:'', email:'', tempPassword:'' };
+async function createPartyMemberPortalLogin(memberId){
+  const m = dashboardData.weddingParty.find(x=>x.id===memberId);
+  const msgEl = document.getElementById('portalLoginMsg');
+  if(!m || m.linkedUid) return;
+  if(!m.email){
+    if(msgEl){ msgEl.textContent = "Add their email first (fill it in on their survey, or link them to a Guest List entry) — a portal login needs somewhere to send it."; msgEl.style.display=''; }
+    return;
+  }
+  if(!window.everaFirebase){
+    if(msgEl){ msgEl.textContent = "Can't reach the server right now — please try again in a moment."; msgEl.style.display=''; }
+    return;
+  }
+  const btn = document.getElementById('createPortalLoginBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Creating…'; }
+  if(msgEl) msgEl.style.display = 'none';
+  try{
+    const targetUid = activeViewedWeddingUid || currentUser.uid;
+    const tempPassword = generateTempPassword();
+    const portalData = buildPartyPortalData(m, dashboardData, targetUid);
+    const newUid = await window.everaFirebase.createPartyMemberAccount(targetUid, memberId, m.email, tempPassword, portalData);
+    m.linkedUid = newUid;
+    m.portalCreatedAt = Date.now();
+    persistWeddingRecord();
+    partyPortalLastCreatedCreds = { name: m.name, email: m.email, tempPassword };
+    document.getElementById('portalLoginCreatedOverlay').innerHTML = renderPortalLoginCreatedModal();
+    document.getElementById('portalLoginCreatedOverlay').classList.add('open');
+    if(currentRouteKey==='wedding-party' && partyView==='detail' && selectedMemberId===memberId) document.getElementById('content').innerHTML = renderPartyMemberDetail(memberId);
+  } catch(err){
+    console.error('Failed to create a portal login', err);
+    if(msgEl){ msgEl.textContent = friendlyAuthError(err) || "Something went wrong creating that login. Please try again."; msgEl.style.display=''; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Create Portal Login'; }
+  }
+}
+function renderPortalLoginCreatedModal(){
+  return `
+    <div class="item-modal">
+      <button class="im-close" onclick="closePortalLoginCreatedModal()">✕</button>
+      <div class="eyebrow">Portal Login Created</div>
+      <h3 style="margin-top:4px;">Share these with ${escapeHtml(partyPortalLastCreatedCreds.name.split(' ')[0])}</h3>
+      <p class="detail-hint" style="margin-top:-4px;">They sign in at the same page you do (${escapeHtml(partyPortalLastCreatedCreds.email)}), and land on their own portal — never on your dashboard.</p>
+      <div class="field-row"><label>Temporary Password</label><input type="text" readonly value="${escapeAttr(partyPortalLastCreatedCreds.tempPassword)}" onclick="this.select();"></div>
+      <p class="detail-hint">Share this with them directly — they should sign in and change it right away from Settings → Change Password.</p>
+      <button class="btn btn-solid btn-sm" style="margin-top:6px;" onclick="closePortalLoginCreatedModal()">Done</button>
+    </div>
+  `;
+}
+function closePortalLoginCreatedModal(){
+  document.getElementById('portalLoginCreatedOverlay').classList.remove('open');
+}
+// A member who's forgotten their password gets the same real Firebase reset-email flow anyone
+// else on this project does — sendPasswordResetEmail isn't tied to which Auth instance created
+// the account, just which project it's in, so the couple's own `auth` instance can trigger it.
+async function resetPartyMemberPortalPassword(memberId){
+  const m = dashboardData.weddingParty.find(x=>x.id===memberId);
+  const msgEl = document.getElementById('portalLoginMsg');
+  if(!m || !m.linkedUid || !m.email || !window.everaFirebase) return;
+  try{
+    await window.everaFirebase.resetPassword(m.email);
+    if(msgEl){ msgEl.textContent = `Password reset email sent to ${m.email}.`; msgEl.className = 'detail-hint'; msgEl.style.display=''; }
+  } catch(err){
+    console.error('Failed to send a password reset email', err);
+    if(msgEl){ msgEl.textContent = friendlyAuthError(err) || "Couldn't send that reset email. Please try again."; msgEl.className = 'detail-hint detail-hint-alert'; msgEl.style.display=''; }
+  }
+}
+
+/* ---- the real, signed-in member's own portal page (not a simulation) ---- */
+let partyPortalData = null; // set by routeSignedInUser's partyMember branch; this account's ONLY data
+function renderMemberPortalHome(){
+  const p = partyPortalData;
+  if(!p) return '<p class="d-sub">Loading your portal…</p>';
+  const s = p.survey;
+  // A lightweight shim so renderMemberSurveyBlock (shared with the couple-side preview above) can
+  // render against partyPortalData's shape without needing its own second copy of the form.
+  const surveyShim = { id: p.memberId, survey: s, partyGroup: p.partyGroup };
+  return `
+    <div class="portal-frame" style="width:100%; max-width:720px; margin:0 auto;">
+      <div class="portal-banner">
+        <div><div class="pb-label">Your Portal</div><div class="pb-name">${escapeHtml(p.memberName)} · ${escapeHtml(p.role)}</div></div>
+        <button onclick="handleSignOut()">Sign Out</button>
+      </div>
+      <div class="portal-body">
+        <div class="portal-greeting">Hi ${escapeHtml(p.memberName.split(' ')[0])} 👋</div>
+        <div class="portal-sub">Here's what's next for you in ${escapeHtml(p.partner1)} &amp; ${escapeHtml(p.partner2)}'s wedding.</div>
+        ${p.upcoming?`<div class="portal-card" style="background:var(--green-tint); border-color:var(--champagne-light);"><div class="pc-title">Reminder: ${escapeHtml(p.upcoming.label)} is coming up</div><div class="pc-sub">${p.upcoming.sub?escapeHtml(p.upcoming.sub)+' · ':''}${fmtDateLabel(p.upcoming.dateISO)}</div></div>`:''}
+
+        ${s ? renderMemberSurveyBlock(surveyShim, { handler:'updateRealPortalSurveyField', customHandler:'updateRealPortalSurveyCustomField', listHandler:'updateRealPortalSurveyListField', submitHandler:'submitRealPortalSurvey', hideHeadshotUpload:true }) : ''}
+
+        ${p.broadcasts.length?`<h4>Messages from the Couple</h4>${p.broadcasts.map(b=>`<div class="portal-card"><div class="pc-title">${escapeHtml(b.message)}</div><div class="pc-sub">${escapeHtml(p.partner1)} &amp; ${escapeHtml(p.partner2)} · ${escapeHtml(b.date)}</div></div>`).join('')}`:''}
+
+        <h4>Your Events</h4>
+        ${p.events.map(e=>`<div class="portal-card"><div class="pc-title">${escapeHtml(e)}</div></div>`).join('')}
+
+        ${p.partyEvent?`<h4>${escapeHtml(p.partyEvent.label)}</h4><div class="portal-card"><div class="pc-title">${escapeHtml(p.partyEvent.date)} · ${escapeHtml(p.partyEvent.location)}</div><div class="pc-sub">Organized by ${escapeHtml(p.partyEvent.organizer)}</div></div>`:''}
+
+        <h4>Your Tasks</h4>
+        ${p.tasks.length ? p.tasks.map(t=>`<div class="portal-card"><div class="pc-title">${escapeHtml(t.title)}</div><div class="pc-sub">${t.dueDateISO ? fmtDateLabel(t.dueDateISO) : 'No due date'}</div></div>`).join('') : `<div class="portal-card"><div class="pc-title">You're all caught up 🎉</div></div>`}
+
+        <h4>Attire</h4>
+        <div class="portal-card"><div class="pc-title">${escapeHtml(p.outfit)}</div><div class="pc-sub">${attireLabel(p.attireStatus)}</div></div>
+
+        <h4>Travel</h4>
+        <div class="portal-card"><div class="pc-title">${escapeHtml(p.hotel)}</div><div class="pc-sub">${escapeHtml(p.travel)}</div></div>
+
+        <p id="memberPortalSurveyMsg" class="detail-hint" style="display:none;"></p>
+      </div>
+    </div>
+  `;
+}
+function memberPortalSurveyFlash(text, isError){
+  const el = document.getElementById('memberPortalSurveyMsg');
+  if(!el) return;
+  el.textContent = text;
+  el.className = isError ? 'detail-hint detail-hint-alert' : 'detail-hint';
+  el.style.display = '';
+}
+// Debounced the same way autosave elsewhere in this app is — one write per pause in typing, not
+// one per keystroke. Goes through submitPartyMemberSurvey (a Cloud Function), not a direct
+// Firestore write — a member's own account has no write access to weddings/{uid} at all; see that
+// function's comment in functions/index.js and everaFirebase.submitPartyMemberSurvey above.
+let memberPortalSaveTimer = null;
+function saveMemberPortalSurveyDebounced(){
+  clearTimeout(memberPortalSaveTimer);
+  memberPortalSaveTimer = setTimeout(async ()=>{
+    try{
+      await window.everaFirebase.submitPartyMemberSurvey(partyPortalData.weddingUid, partyPortalData.memberId, partyPortalData.survey);
+    } catch(err){
+      console.error('Failed to save your survey answers', err);
+      memberPortalSurveyFlash("Couldn't save just now — check your connection and try again.", true);
+    }
+  }, 600);
+}
+function updateRealPortalSurveyField(memberId, field, val){
+  if(!partyPortalData || !partyPortalData.survey) return;
+  partyPortalData.survey[field] = val;
+  saveMemberPortalSurveyDebounced();
+}
+function updateRealPortalSurveyCustomField(memberId, qid, val){
+  if(!partyPortalData || !partyPortalData.survey) return;
+  if(!partyPortalData.survey.customAnswers || typeof partyPortalData.survey.customAnswers!=='object') partyPortalData.survey.customAnswers = {};
+  partyPortalData.survey.customAnswers[qid] = val;
+  saveMemberPortalSurveyDebounced();
+}
+function updateRealPortalSurveyListField(memberId, field, idx, val){
+  if(!partyPortalData || !partyPortalData.survey) return;
+  if(!Array.isArray(partyPortalData.survey[field])) partyPortalData.survey[field] = ['','','',''];
+  partyPortalData.survey[field][idx] = val;
+  saveMemberPortalSurveyDebounced();
+}
+async function submitRealPortalSurvey(memberId){
+  if(!partyPortalData || !partyPortalData.survey) return;
+  partyPortalData.survey.completed = true;
+  try{
+    await window.everaFirebase.submitPartyMemberSurvey(partyPortalData.weddingUid, partyPortalData.memberId, partyPortalData.survey);
+    memberPortalSurveyFlash('Saved — thank you!', false);
+  } catch(err){
+    console.error('Failed to submit your survey', err);
+    memberPortalSurveyFlash("Couldn't save just now — check your connection and try again.", true);
+  }
+  document.getElementById('memberPortalBody').innerHTML = renderMemberPortalHome();
 }
 
 /* ==================================================================
@@ -24598,6 +24937,52 @@ updateStageUI();
       await setDoc(doc(db, 'emailDirectory', email.toLowerCase()), { uid:newUid, accountType:'couple', email: email.toLowerCase(), name:'' }, { merge: true });
       await signOut(secondaryAuth);
       return newUid;
+    },
+    /* ================== v1.99.0 — Team Bride/Groom real portal logins ==================
+       Mirrors createCoupleAccountAsPlanner exactly, for the same reason: creating the new
+       account on the isolated secondaryAuth instance means the couple creating it is never
+       signed out of their own session. "partyMemberAccess/{uid}" is the member's own minimal
+       lookup (mirrors emailDirectory) — routeSignedInUser reads it by the signed-in uid alone to
+       find which wedding/member it belongs to. "weddings/{weddingUid}/partyPortals/{uid}" is the
+       one document that account will ever read — see buildPartyPortalData's own comment for why
+       that document, not weddings/{weddingUid} itself, is what makes the side/content
+       restrictions real rather than just a client-side UI choice. */
+    async createPartyMemberAccount(weddingUid, memberId, email, tempPassword, portalData){
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, email, tempPassword);
+      const newUid = cred.user.uid;
+      await setDoc(doc(db, 'weddings', weddingUid, 'partyPortals', newUid), portalData);
+      await setDoc(doc(db, 'partyMemberAccess', newUid), { weddingUid, memberId, email: email.toLowerCase(), createdAt: Date.now() });
+      await signOut(secondaryAuth);
+      return newUid;
+    },
+    // Only ever called with the signed-in user's OWN uid — see routeSignedInUser.
+    async lookupPartyMemberAccess(uid){
+      const snap = await getDoc(doc(db, 'partyMemberAccess', uid));
+      return snap.exists() ? snap.data() : null;
+    },
+    // Couple-side: full re-sync of one linked member's narrow portal document, called for every
+    // linked member on every successful wedding save — see finishWeddingSave.
+    async savePartyPortal(weddingUid, memberUid, data){
+      await setDoc(doc(db, 'weddings', weddingUid, 'partyPortals', memberUid), data);
+    },
+    // Member-side: the ONE thing a member's own account can ever change — their own "get to know
+    // you" survey. A member's account has no direct Firestore write access to weddings/{uid}
+    // (locked to owner/planner/admin — see the Firestore rules block given alongside this
+    // release), so this goes through the same kind of narrow, server-validated Cloud Function
+    // gate as submitGuestRsvp, rather than a client-side write: submitPartyMemberSurvey (in
+    // functions/index.js) confirms this signed-in uid is really linked to this exact wedding/
+    // member via partyMemberAccess before writing anything, then updates both the couple's own
+    // record (so it shows up in their Wedding Party page/Lookbook) and this member's own narrow
+    // partyPortals document (so their next read-back is instantly consistent).
+    async submitPartyMemberSurvey(weddingUid, memberId, survey){
+      const call = httpsCallable(functionsClient, 'submitPartyMemberSurvey');
+      const res = await call({ weddingUid, memberId, survey });
+      return res.data;
+    },
+    // Member-side: the one document a member's own signed-in account ever loads.
+    async loadPartyPortal(weddingUid, memberUid){
+      const snap = await getDoc(doc(db, 'weddings', weddingUid, 'partyPortals', memberUid));
+      return snap.exists() ? snap.data() : null;
     },
     /* ================== v1.71.0 — Super Admin ==================
        "admins/{uid}" holds one document per admin-capable account — its mere
